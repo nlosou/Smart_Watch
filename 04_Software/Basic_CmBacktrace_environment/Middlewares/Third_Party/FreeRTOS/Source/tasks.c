@@ -266,11 +266,9 @@ typedef struct tskTaskControlBlock 			/* The old naming convention is used to pr
 	#if ( ( portSTACK_GROWTH > 0 ) || ( configRECORD_STACK_HIGH_ADDRESS == 1 ) )
 		StackType_t		*pxEndOfStack;		/*< Points to the highest valid address for the stack. */
 	#endif
-	
-	#if ((portSTACK_GROWTH <=0))
+#if ((portSTACK_GROWTH <=0))
 	UBaseType_t     uxSizeOfStack;
 	#endif
-
 	#if ( portCRITICAL_NESTING_IN_TCB == 1 )
 		UBaseType_t		uxCriticalNesting;	/*< Holds the critical section nesting depth for ports that do not maintain their own count in the port layer. */
 	#endif
@@ -867,7 +865,8 @@ UBaseType_t x;
 	{
 		pxTopOfStack = &( pxNewTCB->pxStack[ ulStackDepth - ( uint32_t ) 1 ] );
 		pxTopOfStack = ( StackType_t * ) ( ( ( portPOINTER_SIZE_TYPE ) pxTopOfStack ) & ( ~( ( portPOINTER_SIZE_TYPE ) portBYTE_ALIGNMENT_MASK ) ) ); /*lint !e923 !e9033 !e9078 MISRA exception.  Avoiding casts between pointers and integers is not practical.  Size differences accounted for using portPOINTER_SIZE_TYPE type.  Checked by assert(). */
-    pxNewTCB->uxSizeOfStack = ulStackDepth;
+
+		pxNewTCB ->uxSizeOfStack = ulStackDepth;
 		/* Check the alignment of the calculated top of stack is correct. */
 		configASSERT( ( ( ( portPOINTER_SIZE_TYPE ) pxTopOfStack & ( portPOINTER_SIZE_TYPE ) portBYTE_ALIGNMENT_MASK ) == 0UL ) );
 
@@ -5333,8 +5332,4 @@ char * vTaskName()
 {
     return pxCurrentTCB->pcTaskName;
 }
-/*-----------------------------------------------------------------*/
-
-
-
 

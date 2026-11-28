@@ -135,12 +135,12 @@
             <RunIndependent>0</RunIndependent>
             <UpdateFlashBeforeDebugging>1</UpdateFlashBeforeDebugging>
             <Capability>1</Capability>
-            <DriverSelection>4101</DriverSelection>
+            <DriverSelection>4096</DriverSelection>
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
           <Flash3>"" ()</Flash3>
-          <Flash4>..\download.ini</Flash4>
+          <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
           <pFcArmRoot></pFcArmRoot>
@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F411xE</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;..\Middlewares\Third_Party\Cmbacktrace;..\Middlewares\Third_Party\Cmbacktrace\fault_handler\keil;..\Middlewares\Third_Party\Segger_RTT\inc;..\Bsp\Bsp_Led\handler\Inc;..\Bsp\Bsp_Led\drive\Inc;..\System_Adaptation\Inc</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/Cmbacktrace;../Middlewares/Third_Party/Cmbacktrace/fault_handler/keil;../Middlewares/Third_Party/Segger_RTT/inc;../Bsp/Bsp_Led/handler/Inc;../Bsp/Bsp_Led/drive/Inc;../System_Adaptation/Inc;../Bsp/Bsp_AHT21/drive/Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -395,6 +395,11 @@
         <Group>
           <GroupName>Application/User/Core</GroupName>
           <Files>
+            <File>
+              <FileName>iic_hal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\iic_hal.c</FilePath>
+            </File>
             <File>
               <FileName>main.c</FileName>
               <FileType>1</FileType>
@@ -624,6 +629,16 @@
               <FileName>Bsp_led_handler.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Bsp\Bsp_Led\handler\Src\Bsp_led_handler.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Bsp/AHT21</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_aht21_driver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Bsp\Bsp_AHT21\drive\Src\bsp_aht21_driver.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -35,6 +35,10 @@
 
 #define KEEP_SYMBOL __attribute__((used))
 
+#define FLASH_LED_HANDLER_ADDR (0x08060000UL)
+
+#define FLASH_LED_DRIVE_ADDR   (0x08060054UL)
+
 //********************************Variables**********************************//
 __attribute__ ((used,section("bsp_target")))
 static bsp_led_handler_t test_handler ;
@@ -391,6 +395,7 @@ uint32_t idx = 0;
     HANDLER_LED_status_t ret2  = HANDLER_LED_OK;
     system_adapt_status_t ret3 = ADAPT_OK;
 
+	  //TODO:need ai to write Annotation
     ret1 = led_driver_inst(
               &led_driver1,
               &led_test_operation,
@@ -416,7 +421,7 @@ uint32_t idx = 0;
     }
 
 
-
+    //TODO:need ai to write Annotation
     ret2 = led_handler_inst(&test_handler,
               &led_handler_os_delay,
               &led_handler_os_queue,
@@ -441,6 +446,7 @@ uint32_t idx = 0;
 #endif
 
     }
+
 		test_handler.pf_led_mount(&led_driver1,
                               &test_handler,
                                           &idx);
@@ -458,9 +464,9 @@ void System_Adaptation_runtime_init(void)
 {
     /* 1. 获取 Flash 中的静态配置 */
 
-    bsp_led_handler_t *p_test_handler = (bsp_led_handler_t*)0x08060000 ;
+    bsp_led_handler_t *p_test_handler = (bsp_led_handler_t*)FLASH_LED_HANDLER_ADDR;
 
-    bsp_led_drive_t   *p_led_driver1  = (bsp_led_drive_t*)0x08060054;
+    bsp_led_drive_t   *p_led_driver1  = (bsp_led_drive_t*)FLASH_LED_DRIVE_ADDR;
 
 
     /* 2. 创建 Queue，获取新的 RAM 句柄 */
@@ -497,24 +503,24 @@ if(HANDLER_LED_OK !=p_test_handler-> \
        return ;
     }
     /* 4. 初始化运行时状态 */
-    p_test_handler->queue_handler =&handler_runtime.queue_handler;
-    p_test_handler->queue_handler = &handler_runtime.task_handler;
 
     /* 5. 将静态配置和运行时状态关联起来 */
 }
 
 /**
  * @brief 
- *TODO:need ai to write Annotation
+ *  
  */
 void Test1(void)
 {
 
-    bsp_led_handler_t *p_test_handler = (bsp_led_handler_t*)0x08060000 ;
+    bsp_led_handler_t *p_test_handler = (bsp_led_handler_t*)FLASH_LED_HANDLER_ADDR;
 
-    bsp_led_drive_t   *p_led_driver1  = (bsp_led_drive_t*)0x08060054;
+    bsp_led_drive_t   *p_led_driver1  = (bsp_led_drive_t*)FLASH_LED_DRIVE_ADDR;
 
-
+//		p_test_handler->pf_led_mount(p_led_driver1,
+//                              p_test_handler,
+//                                          &idx);
 
     p_test_handler->pf_led_control(p_test_handler,
                              &handler_runtime,

@@ -1131,14 +1131,12 @@ typedef struct xSTATIC_TCB
 	#if ( configUSE_MUTEXES == 1 )
 		UBaseType_t		uxDummy12[ 2 ];
 	#endif
-	
-	#if ((portSTACK_GROWTH <=0))
-	UBaseType_t     uxSizeOfStack;
-	#endif
-	
 	#if ( configUSE_APPLICATION_TASK_TAG == 1 )
 		void			*pxDummy14;
 	#endif
+	#if ( (portSTACK_GROWTH <=0) )
+UBaseType_t      uxSizeOfStack;
+#endif
 	#if( configNUM_THREAD_LOCAL_STORAGE_POINTERS > 0 )
 		void			*pvDummy15[ configNUM_THREAD_LOCAL_STORAGE_POINTERS ];
 	#endif
