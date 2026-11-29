@@ -137,7 +137,7 @@ typedef struct humi_and_temp {
 typedef struct bsp_aht21_driver {
 
     uint8_t                   is_iic_driver_init;         /* 标记是否初始化过*/
-    
+    humi_and_temp_t           *humi_and_temp_data;
     //1.需要由driver外部提供的接口
     /*MCU core*/
 

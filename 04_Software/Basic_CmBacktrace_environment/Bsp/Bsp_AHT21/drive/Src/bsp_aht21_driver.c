@@ -278,14 +278,14 @@ static aht21_status_t aht21_read_humi_and_temp(void * const self,
     aht21_driver->p_iic_port->pf_critical_enter();
 #endif 
     //7,往返回值里填入数据
-    data->humi = (get_data[3] >> 4) |(((uint32_t)get_data[1]) << 12) |
+    aht21_driver->humi_and_temp_data->humi = (get_data[3] >> 4) |(((uint32_t)get_data[1]) << 12) |
                                          ((uint32_t)get_data[2] << 4);
 
-    data->temp =            (((uint32_t)(get_data[3] & 0x0F)) << 16) |
+    aht21_driver->humi_and_temp_data->temp =            (((uint32_t)(get_data[3] & 0x0F)) << 16) |
              (((uint32_t)get_data[4]) << 8) | ((uint32_t)get_data[5]);
 
-    data->humi = (float)(data->temp)*TWO_POWERTWO_ZERO;
-    data->temp = (float)(data->temp)*TWO_POWERTWO_ZERO - 50.0f;
+    aht21_driver->humi_and_temp_data->humi = (float)(data->temp)*TWO_POWERTWO_ZERO;
+    aht21_driver->humi_and_temp_data->temp = (float)(data->temp)*TWO_POWERTWO_ZERO - 50.0f;
 #ifndef HARDWARE_IIC
     aht21_driver->p_iic_port->pf_critical_exti();
 #endif 
@@ -370,6 +370,8 @@ aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
     //4.初始化
     self->p_iic_port->pf_iic_init();
 
+    static humi_and_temp_t test_data = {0};
+    self->humi_and_temp_data = &test_data;
     //5.设置已经初始化
     self->is_iic_driver_init = AHT21_INIT_YES;
 

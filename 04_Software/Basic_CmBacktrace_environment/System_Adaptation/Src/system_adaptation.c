@@ -220,6 +220,7 @@ HANDLER_LED_status_t  (os_critical_enter)(void)
 /* 退出临界区 */
 HANDLER_LED_status_t  (os_critical_exti)(void)
 {
+
 #ifdef DEBUG
         DEBUG_OUT("critical exti");
 #endif
@@ -294,7 +295,7 @@ HANDLER_LED_status_t handler_led_os_task_create(
         return ret;
 }
 
-HANDLER_LED_status_t (os_task_delete)(void * const task_handler)
+HANDLER_LED_status_t os_task_delete(void * const task_handler)
 {
     HANDLER_LED_status_t ret = HANDLER_LED_OK;
     if(NULL == task_handler)

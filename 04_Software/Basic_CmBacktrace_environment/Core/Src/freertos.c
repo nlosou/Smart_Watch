@@ -27,6 +27,7 @@
 /* USER CODE BEGIN Includes */
 #include "system_adaptation.h"
 #include "bsp_aht21_driver.h"
+#include "Bsp_humi_temp_handler.h"
 #include "iic_hal.h"
 #include <stdio.h>
 /* USER CODE END Includes */
@@ -89,27 +90,39 @@ aht21_status_t (iic_init)          (void)
 
 aht21_status_t (iic_deinit)        (void)
 {
-
+    //TODO:需要额外为底添加iic_deinit函数
+    return AHT21_OK;
 }
 aht21_status_t (iic_start)         (void)
 {
-
+    IICStart(&AHT_bus);
+    return AHT21_OK;
 }
 aht21_status_t (iic_stop)          (void)
 {
-
+    IICStop(&AHT_bus);
+    return AHT21_OK;
 }
 aht21_status_t (iic_wait_ack)      (void)
 {
-
+    if(SUCCESS !=IICWaitAck(&AHT_bus))
+    {
+#ifdef DEBUG
+        DEBUG_OUT("Timed out while waiting for ACK.");
+#endif
+    }
+    return AHT21_OK;
 }
 aht21_status_t (iic_sent_ack)      (void)
 {
-
+    IICSendAck(&AHT_bus);
+    return AHT21_OK;
 }
 aht21_status_t (iic_sent_no_ack)   (void)
 {
-
+    
+    IICSendNotAck(&AHT_bus);
+    return AHT21_OK;
 }
 
 
@@ -189,11 +202,13 @@ aht21_status_t (iic_sent_byte)(uint8_t     addr,
 
 aht21_status_t (critical_enter)    (void)
 {
-
+    //TODO 关闭全局中断
+    return AHT21_OK;
 }
 aht21_status_t (critical_exti)     (void)
 {
-
+    //TODO 开启全局中断
+    return AHT21_OK;
 }
 
 aht21_status_t stm32_get_time_base(uint32_t* const time)
@@ -234,7 +249,252 @@ aht21_iic_driver_interface_t stm32_iic_interface = {
     .pf_critical_exti     = critical_exti,
 };
 
-bsp_aht21_driver_t  aht21_driver;
+
+handler_humi_temp_status_t freertos_task_create(void * const task_code,
+                                          const char * const task_name,
+                                          uint32_t     task_stack_size,
+                                      void     * const      parameters,
+                                      uint32_t                priority,
+                                       void    ** const   task_handler)
+{
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    
+    if(NULL == task_code||
+       NULL == task_name||
+       NULL == parameters
+       )
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("arg is null");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORPARAMETER;
+        return ret;
+    }
+
+      if(pdPASS !=  xTaskCreate(task_code,
+                                    task_name,
+                        task_stack_size,
+                             parameters,
+                                 priority,
+          (TaskHandle_t*)task_handler))
+      {
+#ifdef DEBUG
+        DEBUG_OUT("task create fasle");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORNOMEMORY;
+        return ret;
+       }
+
+#ifdef DEBUG
+        DEBUG_OUT("task create successful");
+#endif
+        return ret;
+
+}
+
+handler_humi_temp_status_t freertos_task_delete(void * const task_handler)
+{
+
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    if(NULL == task_handler)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("task _handler is null");
+#endif
+        ret =HANDLER_HUMI_TEMP_ERRORPARAMETER;
+        return ret;
+    }
+
+    vTaskDelete((TaskHandle_t)task_handler);
+
+#ifdef DEBUG
+        DEBUG_OUT("task _handler is delete successfully");
+#endif
+ 
+    return ret;
+
+}
+
+handler_humi_temp_status_t freertos_queue_create(
+                     const uint32_t  queue_lenth,
+                  const uint32_t queue_item_size,
+                void ** const     queue_handler)
+{
+     handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    *queue_handler =  xQueueCreate(10,sizeof(uint32_t));
+
+    if(NULL == *queue_handler)
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("Queue create fasle");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORRESOURCE;
+        return ret;
+    }
+
+ #ifdef DEBUG
+        DEBUG_OUT("Queue create successful");
+#endif
+    
+    return ret;
+
+}
+
+
+handler_humi_temp_status_t freertos_queue_delete(void*const queue_handler)
+{
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    if(NULL == queue_handler)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("queue_handler is null");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORPARAMETER;
+        return ret;
+    }
+
+    vQueueDelete((QueueHandle_t)queue_handler);
+    return ret;
+
+}
+
+handler_humi_temp_status_t freertos_queue_sent(
+                 void *    const queue_handler,
+                 void *    const         iteme,
+                 uint32_t            time_out)
+{
+
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    if(NULL == queue_handler||NULL == iteme)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("queue_handler is null or iteme is null");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORRESOURCE;
+        return ret;
+    }
+    BaseType_t ret_queue = 0;
+    ret_queue = xQueueSend((QueueHandle_t)queue_handler,iteme,time_out);
+    if(pdTRUE != ret_queue)
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("os queue sent is false");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORRESOURCE;
+        return ret;
+ 
+    }
+    
+#ifdef DEBUG
+        DEBUG_OUT("os queue sent is successful");
+#endif
+ 
+    return ret;
+
+
+}
+
+handler_humi_temp_status_t freertos_queue_recevie(
+                       void * const queue_handler,
+                       void * const         iteme,
+                        uint32_t         time_out)
+{
+
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    if(NULL == queue_handler||NULL == iteme)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("queue_handler is null or iteme is null");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORPARAMETER;
+        return ret;
+    }
+
+    BaseType_t queue_ret = xQueueReceive((QueueHandle_t)queue_handler,
+                                                              iteme,
+                                                      time_out);
+    if (pdTRUE != queue_ret)
+    {
+        
+#ifdef DEBUG
+        DEBUG_OUT("queue recevie is false");
+#endif
+        ret = HANDLER_HUMI_TEMP_ERRORRESOURCE;
+        return ret;
+    }
+    
+#ifdef DEBUG
+        DEBUG_OUT("queue receive is successful");
+#endif
+ 
+    return ret;
+}
+
+
+handler_humi_temp_status_t freertos_delay_ms(const uint32_t ms)
+{
+    vTaskDelay(ms);
+    return HANDLER_HUMI_TEMP_OK;
+}
+
+handler_humi_temp_status_t freertos_critical_enter(void)
+{
+#ifdef DEBUG
+        DEBUG_OUT("critical enter");
+#endif
+ 
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+	taskENTER_CRITICAL();
+    return ret;
+
+}
+handler_humi_temp_status_t freertos_critical_exti(void)
+{
+
+#ifdef DEBUG
+        DEBUG_OUT("critical exti");
+#endif
+ 
+    handler_humi_temp_status_t  ret = HANDLER_HUMI_TEMP_OK;
+	taskEXIT_CRITICAL();
+    return ret;
+
+}
+
+handler_humi_temp_status_t stm32_get_time_base2(uint32_t* const ticks)
+{
+    *ticks= HAL_GetTick();
+    return HANDLER_HUMI_TEMP_OK;
+   
+}
+
+bsp_humi_temp_task_handler_t os_task = {
+    .pf_os_task_create = freertos_task_create,
+    .pf_os_task_delete = freertos_task_delete
+};
+
+bsp_humi_temp_queue_handler_t os_queue = {
+    .pf_os_queue_create = freertos_queue_create,
+    .pf_os_queue_delete = freertos_queue_delete,
+    .pf_os_queue_sent   = freertos_queue_sent,
+    .pf_os_queue_recevie= freertos_queue_recevie
+};
+
+bsp_humi_temp_critical_handler_t os_critical = {
+    .pf_os_critical_enter = freertos_critical_enter,
+    .pf_os_critical_exti  = freertos_critical_exti
+};
+
+bsp_humi_temp_delay_handler_t os_delay = {
+    .pf_os_delay_ms = freertos_delay_ms
+};
+
+bsp_humi_temp_handler_get_tick_t hal_get_tick = {
+    .pf_get_tick = stm32_get_time_base2
+};
 /* USER CODE END Variables */
 
 /* Definitions for defaultTask */
@@ -309,18 +569,41 @@ void StartDefaultTask(void *argument)
 //  system_adapt_init();
 //  System_Adaptation_runtime_init();
 //  Test1();
-  humi_and_temp_t test_data = {0};
+  bsp_aht21_driver_t  aht21_driver;
+  bsp_humi_temp_handler_t humi_temp_handler;
+  uint32_t index = 0 ;
   bsp_aht21_driver_inst(&aht21_driver,
                         &get_time_base,
                         &stm32_iic_interface,
                         &aht21_os_delay_ms);
 
   aht21_driver.pf_init(&aht21_driver);
+  handler_humi_temp_inst(&humi_temp_handler,
+                         &os_task,
+                         &os_queue,
+                         &os_critical,
+                         &os_delay,
+                         &hal_get_tick); 
+
+  muont_humi_temp_driver_to_hanlder(
+           &humi_temp_handler,
+           &aht21_driver,
+           &index,
+           AHT21_DRIVER_TYPE
+           );
+
+  muont_humi_temp_driver_to_hanlder(
+           &humi_temp_handler,
+           &aht21_driver,
+           &index,
+           AHT21_DRIVER_TYPE
+           );
+
   for(;;)
   {
 		
-    aht21_driver.pf_read_hum_and_temp(&aht21_driver,&test_data);
-    printf("temp:%f\r\n humi:%f\r\n",test_data.temp,test_data.humi);
+    humi_temp_handler.pf_get_humi_temp(&humi_temp_handler,1);
+    printf("temp:%f\r\n humi:%f\r\n",aht21_driver.humi_and_temp_data->temp,aht21_driver.humi_and_temp_data->temp);
 
     osDelay(1000);
   }
