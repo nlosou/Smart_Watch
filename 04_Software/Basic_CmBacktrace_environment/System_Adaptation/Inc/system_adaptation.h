@@ -17,9 +17,10 @@
  *
  * @file system_adaptation.h
  *
+ * 1.2v:增加aht21,humi_and_temp headler的适配
  * @brief 
  * @author Noser
- * @version 1.1
+ * @version 1.2
  * @date 2026-11-20
  */
 
@@ -33,6 +34,7 @@
 #include "main.h"
 
 /* MCU / CMSIS Library */
+#include "iic_hal.h"
 
 /* RTOS Library */
 #include "FreeRTOS.h"
@@ -97,12 +99,27 @@ system_adapt_status_t system_adapt_init(void);
  */
 void System_Adaptation_runtime_init(void);
 
+
+/**
+ * @brief 
+ *TODO:need ai to Annotation
+ */
+void System_Adaptation_runtime_init2(void);
+
+
 #if 1
 /**
  * @brief 
  *TODO:need ai to Annotation
  */
 void Test1(void);
+
+/**
+ * @brief 
+ *TODO:need ai to Annotation
+ */
+void Test2(void);
+
 
 #endif
 
