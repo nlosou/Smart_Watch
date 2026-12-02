@@ -41,9 +41,11 @@
 
 /* BSP Dependencies */
 #include "bsp_led_drive.h"
+#include "bsp_aht21_driver.h"
 
 /* Module Interface */
 #include "Bsp_led_handler.h"
+#include "Bsp_humi_temp_handler.h"
 
 //********************************Includes***********************************//
 

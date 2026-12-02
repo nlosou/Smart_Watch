@@ -37,7 +37,10 @@
 #define AHT21_ADDR                          (0x38)
 #define AHT21_WRITE                            (0)
 #define AHT21_READ                             (1)
-#define TWO_POWERTWO_ZERO   (0.00019073486328125f)
+
+#define AHT21_HUMI_SCALE    (0.000095367431640625f)
+#define AHT21_TEMP_SCALE    (0.00019073486328125f)
+
 #define POWER_ON_DELAY_TIME                  (100)
 #define WAIT_TIME_AFTER_MEASUREMENT           (80)
 //*********************************Defines***********************************//
@@ -212,8 +215,51 @@ static aht21_status_t aht21_check_status(void *self)
     return ret;
 }
 
-static aht21_status_t aht21_read_humi_and_temp(void * const self, 
-                              humi_and_temp_t *const data)
+static aht21_status_t aht21_read_id(void *self)
+{
+
+    aht21_status_t ret = AHT21_OK; 
+    //1.判断指针是否为空
+    if(NULL == self)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("aht21_read arg is null");
+#endif
+        ret = AHT21_ERRORPARAMETER;
+        return ret;
+    }
+    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
+
+   //2.判断aht21是否初始化过
+    if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("AHT21 is no initialized.");
+#endif
+        ret =AHT21_ERRORRESOURCE;
+        return ret;
+    }
+    
+    //3,读取状态字
+    uint8_t test_data = 0;
+    if(AHT21_OK!=aht21_driver->p_iic_port->pf_iic_read_byte
+        (AHT21_ADDR << 1 | AHT21_READ,&test_data,sizeof(test_data)))
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("aht21 read statuc is false");
+#endif
+        ret =AHT21_ERRORRESOURCE;
+        return ret;
+    }
+#ifdef DEBUG
+        DEBUG_OUT("aht21 read statis is successfully");
+#endif
+        
+    return ret;
+}
+static aht21_status_t aht21_read_humi_and_temp(void * const self)
 {
     aht21_status_t ret = AHT21_OK; 
     //1.判断指针是否为空
@@ -278,14 +324,21 @@ static aht21_status_t aht21_read_humi_and_temp(void * const self,
     aht21_driver->p_iic_port->pf_critical_enter();
 #endif 
     //7,往返回值里填入数据
-    aht21_driver->humi_and_temp_data->humi = (get_data[3] >> 4) |(((uint32_t)get_data[1]) << 12) |
-                                         ((uint32_t)get_data[2] << 4);
+    const uint32_t raw_humi =
+    ((uint32_t)get_data[1] << 12U) |
+    ((uint32_t)get_data[2] << 4U) |
+    ((uint32_t)get_data[3] >> 4U);
 
-    aht21_driver->humi_and_temp_data->temp =            (((uint32_t)(get_data[3] & 0x0F)) << 16) |
-             (((uint32_t)get_data[4]) << 8) | ((uint32_t)get_data[5]);
+    const uint32_t raw_temp =
+    ((uint32_t)(get_data[3] & 0x0FU) << 16U) |
+    ((uint32_t)get_data[4] << 8U) |
+    (uint32_t)get_data[5];
 
-    aht21_driver->humi_and_temp_data->humi = (float)(data->temp)*TWO_POWERTWO_ZERO;
-    aht21_driver->humi_and_temp_data->temp = (float)(data->temp)*TWO_POWERTWO_ZERO - 50.0f;
+aht21_driver->humi_and_temp_data->humi =
+    (float)raw_humi * AHT21_HUMI_SCALE;
+
+aht21_driver->humi_and_temp_data->temp =
+    (float)raw_temp * AHT21_TEMP_SCALE - 50.0f;
 #ifndef HARDWARE_IIC
     aht21_driver->p_iic_port->pf_critical_exti();
 #endif 
@@ -315,20 +368,17 @@ static aht21_status_t aht21_soft_reset(void *self)
  *TODO:need ai to write Comments
  */
 aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
-                                    aht21_get_time_base_t *const get_time_base,
-                                  aht21_iic_driver_interface_t* const iic_port,
-#ifdef OS_SUPPROT
-                                      aht21_os_delay_ms_t *const    os_delay_ms
-#endif
+                                    aht21_need_arg_t*   const aht21_need_arg
 )
 {
     aht21_status_t ret = AHT21_OK;
     //1.检测输入参数是否合法
     if(NULL == self||
-       NULL == get_time_base||
-       NULL == iic_port
+       NULL == aht21_need_arg||
+       NULL == aht21_need_arg->p_get_time_base||
+       NULL ==aht21_need_arg->p_iic_port
 #ifdef OS_SUPPROT
-       || NULL == os_delay_ms
+       || NULL ==aht21_need_arg->pf_os_delay_ms
 #endif
             )
     {
@@ -352,10 +402,10 @@ aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
     }
 
     //2.绑定由外部提供的接口
-    self->p_get_time_base = get_time_base;
-    self->p_iic_port      = iic_port;
+    self->p_get_time_base =aht21_need_arg->p_get_time_base;
+    self->p_iic_port      =aht21_need_arg->p_iic_port;
 #ifdef OS_SUPPROT
-    self->pf_os_delay_ms  = os_delay_ms;
+    self->pf_os_delay_ms  = aht21_need_arg->pf_os_delay_ms;
 #endif 
 
         
@@ -364,6 +414,7 @@ aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
     self->pf_init               = aht21_init;
     self->pf_deinit             = aht21_deinit;
     self->pf_check_status       = aht21_check_status;
+    self->pf_read_id            = aht21_read_id;
 
     self->pf_read_hum_and_temp  = aht21_read_humi_and_temp;
 

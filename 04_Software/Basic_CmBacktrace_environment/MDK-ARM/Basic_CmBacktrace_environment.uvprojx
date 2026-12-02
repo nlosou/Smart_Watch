@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F411xE</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/Cmbacktrace;../Middlewares/Third_Party/Cmbacktrace/fault_handler/keil;../Middlewares/Third_Party/Segger_RTT/inc;../Bsp/Bsp_Led/handler/Inc;../Bsp/Bsp_Led/drive/Inc;../System_Adaptation/Inc;../Bsp/Bsp_AHT21/drive/Inc;..\Bsp\Bsp_humi_temp_handler\Inc</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/Cmbacktrace;../Middlewares/Third_Party/Cmbacktrace/fault_handler/keil;../Middlewares/Third_Party/Segger_RTT/inc;../Bsp/Bsp_Led/handler/Inc;../Bsp/Bsp_Led/drive/Inc;../System_Adaptation/Inc;../Bsp/Bsp_AHT21/drive/Inc;..\Bsp\Bsp_humi_temp_handler\Inc;..\Bsp\Bsp_SHT3X\Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -643,12 +643,12 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>Adapt_layer</GroupName>
+          <GroupName>Bsp/sht3x</GroupName>
           <Files>
             <File>
-              <FileName>system_adaptation.c</FileName>
+              <FileName>bsp_sht3x_driver.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\System_Adaptation\Src\system_adaptation.c</FilePath>
+              <FilePath>..\Bsp\Bsp_SHT3X\Src\bsp_sht3x_driver.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -659,6 +659,16 @@
               <FileName>Bsp_humi_temp_handler.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Bsp\Bsp_humi_temp_handler\Src\Bsp_humi_temp_handler.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Adapt_layer</GroupName>
+          <Files>
+            <File>
+              <FileName>system_adaptation.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\System_Adaptation\Src\system_adaptation.c</FilePath>
             </File>
           </Files>
         </Group>

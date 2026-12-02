@@ -30,10 +30,12 @@
 #include "Bsp_humi_temp_handler.h"
 #include "iic_hal.h"
 #include <stdio.h>
+#include "queue.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+
 
 /* USER CODE END PTD */
 
@@ -49,7 +51,30 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
+void sensor_callback(void*argument);
 
+humi_temp_event_t humi_temp_event = {
+    .humi = 0,
+    .temp = 0,
+    .evet_type = TEMP_AND_HUMI,
+    .life_time = 5000,
+    .callback = sensor_callback
+ };
+
+
+void sensor_callback(void*argument)
+{
+   if(NULL == argument)
+   {
+#ifdef DEBUG
+       DEBUG_OUT("sensor callback arg is null");
+#endif
+   }
+   humi_temp_event_t* event = (humi_temp_event_t*)argument;
+   printf("humi:%f\r\n",event->humi);
+   printf("temp:%f\r\n",event->temp);
+
+}
 //书写DWT延时函数
 void dwt_delay_init(void)
 {
@@ -227,9 +252,11 @@ aht21_get_time_base_t  get_time_base = {
     .pf_get_time_base = stm32_get_time_base
 };
 
+#ifdef OS_SUPPROT
 aht21_os_delay_ms_t aht21_os_delay_ms = {
     .pf_os_delay = aht21_os_delay
 };
+#endif
 
 aht21_iic_driver_interface_t stm32_iic_interface = {
     .pf_iic_init          = iic_init,
@@ -247,6 +274,14 @@ aht21_iic_driver_interface_t stm32_iic_interface = {
 
     .pf_critical_enter    = critical_enter,
     .pf_critical_exti     = critical_exti,
+};
+
+aht21_need_arg_t aht21_need_arg = {
+    .p_get_time_base = &get_time_base,
+#ifdef OS_SUPPROT
+    .pf_os_delay_ms = &aht21_os_delay_ms,
+#endif
+    .p_iic_port = &stm32_iic_interface
 };
 
 
@@ -495,6 +530,18 @@ bsp_humi_temp_delay_handler_t os_delay = {
 bsp_humi_temp_handler_get_tick_t hal_get_tick = {
     .pf_get_tick = stm32_get_time_base2
 };
+
+//bsp_humi_temp_handler_t humi_temp_handler;
+
+humi_temp_handler_need_arg_t input_need_arg = {
+    .p_get_tick = &hal_get_tick,
+    .p_os_critical = &os_critical,
+    .p_os_delay = &os_delay,
+    .p_os_task = &os_task,
+    .p_os_queue = &os_queue
+};
+
+
 /* USER CODE END Variables */
 
 /* Definitions for defaultTask */
@@ -508,6 +555,7 @@ const osThreadAttr_t defaultTask_attributes = {
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
+void* even_queue;
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void *argument);
@@ -538,14 +586,38 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
+  QueueHandle_t test_queue = xQueueCreate(1,sizeof(humi_temp_event_t*));
+  even_queue = test_queue;
+
+if(pdPASS !=  xTaskCreate(humi_tmep_handler_thread,
+                             "humi_tmep_handler_thread",
+                             512,
+                             &input_need_arg,
+                             0,
+                             NULL))
+    {
+#ifdef DEBUG
+        DEBUG_OUT("task create fasle");
+#endif
+    } else
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("task create successfully");
+#endif
+ 
+    }
+
+
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-  /* USER CODE BEGIN RTOS_THREADS */
+    /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+   
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -569,45 +641,26 @@ void StartDefaultTask(void *argument)
 //  system_adapt_init();
 //  System_Adaptation_runtime_init();
 //  Test1();
-  bsp_aht21_driver_t  aht21_driver;
-  bsp_humi_temp_handler_t humi_temp_handler;
-  uint32_t index = 0 ;
-  bsp_aht21_driver_inst(&aht21_driver,
-                        &get_time_base,
-                        &stm32_iic_interface,
-                        &aht21_os_delay_ms);
-
-  aht21_driver.pf_init(&aht21_driver);
-  handler_humi_temp_inst(&humi_temp_handler,
-                         &os_task,
-                         &os_queue,
-                         &os_critical,
-                         &os_delay,
-                         &hal_get_tick); 
-
-  muont_humi_temp_driver_to_hanlder(
-           &humi_temp_handler,
-           &aht21_driver,
-           &index,
-           AHT21_DRIVER_TYPE
-           );
-
-  muont_humi_temp_driver_to_hanlder(
-           &humi_temp_handler,
-           &aht21_driver,
-           &index,
-           AHT21_DRIVER_TYPE
-           );
-
+  uint8_t test = 1;
   for(;;)
   {
 		
-    humi_temp_handler.pf_get_humi_temp(&humi_temp_handler,1);
-    printf("temp:%f\r\n humi:%f\r\n",aht21_driver.humi_and_temp_data->temp,aht21_driver.humi_and_temp_data->temp);
+    
+    humi_temp_event_t *event = &humi_temp_event;
 
-    osDelay(1000);
+    if (pdPASS != xQueueSend((QueueHandle_t)even_queue,
+                             &event,
+                             0))
+    {
+#ifdef DEBUG
+        DEBUG_OUT("event queue send failed");
+#endif
+    }   
+    osDelay(100);
+
   }
   /* USER CODE END StartDefaultTask */
+
 }
 
 /* Private application code --------------------------------------------------*/

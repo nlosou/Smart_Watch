@@ -152,75 +152,55 @@
         <Bp>
           <Number>0</Number>
           <Type>0</Type>
-          <LineNumber>611</LineNumber>
+          <LineNumber>216</LineNumber>
           <EnabledFlag>1</EnabledFlag>
-          <Address>134224634</Address>
+          <Address>134237322</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
           <BreakIfRCount>1</BreakIfRCount>
-          <Filename>../Core/Src/freertos.c</Filename>
+          <Filename>..\Bsp\Bsp_humi_temp_handler\Src\Bsp_humi_temp_handler.c</Filename>
           <ExecCommand></ExecCommand>
-          <Expression>\\Basic_CmBacktrace_environment\../Core/Src/freertos.c\611</Expression>
+          <Expression>\\Basic_CmBacktrace_environment\../Bsp/Bsp_humi_temp_handler/Src/Bsp_humi_temp_handler.c\216</Expression>
         </Bp>
       </Breakpoint>
       <WatchWindow1>
         <Ww>
           <count>0</count>
           <WinNumber>1</WinNumber>
-          <ItemText>buff</ItemText>
+          <ItemText>current_driver</ItemText>
         </Ww>
         <Ww>
           <count>1</count>
           <WinNumber>1</WinNumber>
-          <ItemText>get_data</ItemText>
+          <ItemText>current_driver.drive_type_num</ItemText>
         </Ww>
         <Ww>
           <count>2</count>
           <WinNumber>1</WinNumber>
-          <ItemText>data</ItemText>
+          <ItemText>p_current_driver</ItemText>
         </Ww>
         <Ww>
           <count>3</count>
           <WinNumber>1</WinNumber>
-          <ItemText>bsp_humi_temp_hanlder</ItemText>
+          <ItemText>&amp;get_event</ItemText>
         </Ww>
         <Ww>
           <count>4</count>
           <WinNumber>1</WinNumber>
-          <ItemText>index</ItemText>
+          <ItemText>humi_temp_event</ItemText>
         </Ww>
         <Ww>
           <count>5</count>
           <WinNumber>1</WinNumber>
-          <ItemText>bsp_humi_temp_hanlder-&gt;humi_temp_driver_arry</ItemText>
+          <ItemText>get_event</ItemText>
         </Ww>
         <Ww>
           <count>6</count>
           <WinNumber>1</WinNumber>
-          <ItemText>bsp_humi_temp_handler</ItemText>
-        </Ww>
-        <Ww>
-          <count>7</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>i</ItemText>
-        </Ww>
-        <Ww>
-          <count>8</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>bsp_humi_temp_hanlder</ItemText>
-        </Ww>
-        <Ww>
-          <count>9</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>control_driver</ItemText>
-        </Ww>
-        <Ww>
-          <count>10</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>aht21_driver</ItemText>
+          <ItemText>get_current_event</ItemText>
         </Ww>
       </WatchWindow1>
       <Tracepoint>
@@ -864,7 +844,7 @@
   </Group>
 
   <Group>
-    <GroupName>Adapt_layer</GroupName>
+    <GroupName>Bsp/sht3x</GroupName>
     <tvExp>0</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
@@ -876,8 +856,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\System_Adaptation\Src\system_adaptation.c</PathWithFileName>
-      <FilenameWithoutPath>system_adaptation.c</FilenameWithoutPath>
+      <PathWithFileName>..\Bsp\Bsp_SHT3X\Src\bsp_sht3x_driver.c</PathWithFileName>
+      <FilenameWithoutPath>bsp_sht3x_driver.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -885,7 +865,7 @@
 
   <Group>
     <GroupName>Bsp/humi_temp_handler</GroupName>
-    <tvExp>1</tvExp>
+    <tvExp>0</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
     <RteFlg>0</RteFlg>
@@ -898,6 +878,26 @@
       <bDave2>0</bDave2>
       <PathWithFileName>..\Bsp\Bsp_humi_temp_handler\Src\Bsp_humi_temp_handler.c</PathWithFileName>
       <FilenameWithoutPath>Bsp_humi_temp_handler.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+  </Group>
+
+  <Group>
+    <GroupName>Adapt_layer</GroupName>
+    <tvExp>0</tvExp>
+    <tvExpOptDlg>0</tvExpOptDlg>
+    <cbSel>0</cbSel>
+    <RteFlg>0</RteFlg>
+    <File>
+      <GroupNumber>12</GroupNumber>
+      <FileNumber>46</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>..\System_Adaptation\Src\system_adaptation.c</PathWithFileName>
+      <FilenameWithoutPath>system_adaptation.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

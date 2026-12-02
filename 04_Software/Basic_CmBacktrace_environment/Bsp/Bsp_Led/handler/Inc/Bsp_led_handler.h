@@ -203,6 +203,14 @@ typedef struct {
      */
     HANDLER_LED_status_t (*pf_os_task_delete)(void * const task_handler);
 
+    /**
+     * @brief 
+     *TODO:need ai to write Annotation
+     * @param 
+     *TODO:need ai to write Annotation
+     */
+    HANDLER_LED_status_t (*pf_os_task_get_self)(void * const task_handler);
+
 
 }handler_led_os_task_t;
 

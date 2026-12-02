@@ -22,7 +22,7 @@
  * @file Bsp_humi_handler.h
  * @brief 
  * @author Noser
- * @version 1.1
+ * @version 1.3
  * @date 2026-11-28
  */
 
@@ -45,6 +45,12 @@
 
 #define INIT_HANDLER_HUMI_TEMP_YES 1                     /* 已初始化 */
 #define INIT_HANDLER_HUMI_TEMP_NO  0                     /* 未初始化 */
+
+#define SENSOR_AVAILABLE            1/*TODO:need ai to write Annotation*/
+
+#define SENSOR_UNAVAILABLE          0/*TODO:need ai to write Annotation*/
+
+
 #define INIT_PATERN 0xA5A5A5A5                     /* 初始化模式标记 */
 #define MAX_HUMI_TEMP_NUM          10
 /* 通过 SEGGER RTT 输出调试字符串 */
@@ -74,10 +80,16 @@ typedef enum
  
     DH21_DRIVER_TYPE   = 1,//TODO:need ai to write Annotation
     SHT3X__DRIVER_TYPE = 2,//TODO:need ai to write Annotation
-    xxxx_DRIVER_TYPE   = 0xFF//TODO:need ai to write Annotation
+    xxxx_DRIVER_TYPE   = 0xFF//此处可以增加其他类型的温湿度传感器
 
 }handler_humi_driver_type;
 
+typedef enum
+{
+    ONLY_TEMP     = 0,
+    ONLY_HUMI     = 1,
+    TEMP_AND_HUMI = 3
+}humi_temp_event_type_t;
 
 #ifdef OS_SUPPROT
 typedef struct {
@@ -185,14 +197,34 @@ typedef struct {
 
 
 typedef struct {
-    handler_humi_driver_type   drive_type_num;
-    void               *humi_and_temp_driver;
+    uint8_t               is_sensor_available;/*TODO:need ai to write Annotation*/
+
+    handler_humi_driver_type   drive_type_num;/*TODO:need ai to write Annotation*/
+
+    void                *humi_and_temp_driver;/*TODO:need ai to write Annotation*/
+
 }humi_temp_driver_info;
 
 typedef struct {
     uint32_t                                humi_temp_driver_index;
     humi_temp_driver_info *humi_and_temp_driver[MAX_HUMI_TEMP_NUM];
 }humi_temp_driver_t;
+
+typedef struct {
+
+//1.1 Core需要提供的接口
+    bsp_humi_temp_handler_get_tick_t *p_get_tick;
+
+#ifdef OS_SUPPROT
+    //1.2 OS需要提供的接口
+    bsp_humi_temp_task_handler_t          *p_os_task;
+    bsp_humi_temp_queue_handler_t        *p_os_queue;
+    bsp_humi_temp_delay_handler_t        *p_os_delay;
+    bsp_humi_temp_critical_handler_t  *p_os_critical;
+#endif
+
+
+}humi_temp_handler_need_arg_t;
 
 typedef struct {
 
@@ -224,6 +256,15 @@ typedef struct {
 
 }bsp_humi_temp_handler_t;
 
+typedef struct humi_temp_event {
+    float                       humi;
+    float                       temp;
+    uint32_t               life_time;
+    uint32_t               last_time;
+    humi_temp_event_type_t evet_type;
+    void           (*callback)(void*argument);
+}humi_temp_event_t;
+
 
 /**
  * @brief 
@@ -244,14 +285,9 @@ typedef struct {
  * @return 
  *TODO:need ai to write Annotation
  */
-handler_humi_temp_status_t handler_humi_temp_inst(void            *const self,
-#ifdef OS_SUPPROT
-                           bsp_humi_temp_task_handler_t        *const os_task,
-                           bsp_humi_temp_queue_handler_t      *const os_queue,
-                           bsp_humi_temp_critical_handler_t*const os_critical,
-                           bsp_humi_temp_delay_handler_t      *const os_delay,
-#endif
-                            bsp_humi_temp_handler_get_tick_t *const get_tick);
+handler_humi_temp_status_t
+handler_humi_temp_inst (void * const                   self,
+                        humi_temp_handler_need_arg_t * input_need_arg);
 
 /**
  * @brief 
@@ -270,5 +306,26 @@ handler_humi_temp_status_t muont_humi_temp_driver_to_hanlder(
                                void *const need_mount_driver,
                                        uint32_t* mount_index,
                     handler_humi_driver_type driver_type_num);
+
+/**
+ * @brief 
+ *TODO:need ai to write Annotation
+ * @param argument
+ *TODO:need ai to write Annotation
+ */
+void humi_tmep_handler_thread(void *argument);
+
+/**
+ * @brief 
+ *
+ *TODO:need ai to write Annotation
+ * @param self
+ *
+ *TODO:need ai to write Annotation
+ * @return 
+ *TODO:need ai to write Annotation
+ */
+handler_humi_temp_status_t humi_temp_deinit(void *const self);
+
 
 //*********************************Declaring*********************************//

@@ -156,17 +156,33 @@ typedef struct bsp_aht21_driver {
     aht21_status_t (*pf_init)               (void *self);          /* 初始化 */
     aht21_status_t (*pf_deinit)             (void *self);        /* 反初始化 */
     aht21_status_t (*pf_check_status)       (void *self);        /* 检查状态 */
+    aht21_status_t (*pf_read_id)       (void *self);        /* 检查状态 */
 
     /* 读湿度 读温度 */
-    aht21_status_t (*pf_read_hum_and_temp)  (void *const self,
-                                 humi_and_temp_t *const data);
+    aht21_status_t (*pf_read_hum_and_temp)  (void *const self);
 
     aht21_status_t (*pf_hibernating)        (void *self);           /* 休眠 */
     aht21_status_t (*pf_wakeup)             (void *self);           /* 唤醒 */
     
 }bsp_aht21_driver_t;
 
+typedef struct {
 
+//1.需要由driver外部提供的接口
+    /*MCU core*/
+
+    aht21_get_time_base_t   *p_get_time_base;/*TODO:need ai to write Comments*/
+
+    aht21_iic_driver_interface_t* p_iic_port;/*TODO:need ai to write Comments*/
+
+    /*os api*/
+#ifdef OS_SUPPROT
+
+    aht21_os_delay_ms_t     *pf_os_delay_ms; /*TODO:need ai to write Comments*/
+
+#endif
+
+}aht21_need_arg_t;
 /**
  * @brief TODO:need ai to write Comments
  *
@@ -183,12 +199,7 @@ typedef struct bsp_aht21_driver {
  *TODO:need ai to write Comments
  */
 aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
-                                    aht21_get_time_base_t *const get_time_base,
-                                  aht21_iic_driver_interface_t* const iic_port,
-#ifdef OS_SUPPROT
-                                      aht21_os_delay_ms_t *const    os_delay_ms
-#endif
-);
+                                   aht21_need_arg_t     *const aht21_need_arg);
 
 //*********************************Declaring***********************************//
 
