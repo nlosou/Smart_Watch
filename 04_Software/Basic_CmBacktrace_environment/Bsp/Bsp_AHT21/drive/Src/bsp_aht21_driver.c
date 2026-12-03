@@ -306,6 +306,8 @@ static aht21_status_t aht21_read_humi_and_temp(void * const self)
 #ifdef DEBUG
         DEBUG_OUT("The measurement has not been completed.");
 #endif
+        ret =AHT21_ERRORRESOURCE;
+        return ret;
     }
     else
     {

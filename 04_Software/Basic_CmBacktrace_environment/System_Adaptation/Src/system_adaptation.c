@@ -559,6 +559,15 @@ handler_humi_temp_status_t freertos_task_delete(void * const task_handler)
 
 }
 
+handler_humi_temp_status_t freertos_task_delete_self(void)
+{
+
+    handler_humi_temp_status_t ret = HANDLER_HUMI_TEMP_OK;
+    vTaskDelete(NULL);
+    return ret;
+
+}
+
 handler_humi_temp_status_t freertos_queue_create(
                      const uint32_t  queue_lenth,
                   const uint32_t queue_item_size,
@@ -778,7 +787,7 @@ KEEP_SYMBOL handler_led_os_queue_t     led_handler_os_queue       = {
  */
  KEEP_SYMBOL handler_led_os_task_t      led_handler_os_task        = {
     .pf_os_task_create = handler_led_os_task_create,
-    .pf_os_task_delete = os_task_delete
+    .pf_os_task_delete = os_task_delete,
 };
 
 //**************************AHT21 Interface Binding***************************//
@@ -835,15 +844,16 @@ aht21_need_arg_t aht21_need_arg = {
  * @brief 温湿度 handler 的 FreeRTOS 任务、队列、临界区、延时和时基接口绑定。
  */
 bsp_humi_temp_task_handler_t os_task = {
-    .pf_os_task_create = freertos_task_create,
-    .pf_os_task_delete = freertos_task_delete
+    .pf_os_task_create      = freertos_task_create,
+    .pf_os_task_delete      = freertos_task_delete,
+    .pf_os_task_delete_self = freertos_task_delete_self
 };
 
 bsp_humi_temp_queue_handler_t os_queue = {
-    .pf_os_queue_create = freertos_queue_create,
-    .pf_os_queue_delete = freertos_queue_delete,
-    .pf_os_queue_sent   = freertos_queue_sent,
-    .pf_os_queue_recevie= freertos_queue_recevie
+    .pf_os_queue_create  = freertos_queue_create,
+    .pf_os_queue_delete  = freertos_queue_delete,
+    .pf_os_queue_sent    = freertos_queue_sent,
+    .pf_os_queue_recevie = freertos_queue_recevie
 };
 
 bsp_humi_temp_critical_handler_t os_critical = {

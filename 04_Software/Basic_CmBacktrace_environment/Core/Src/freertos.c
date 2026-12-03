@@ -56,7 +56,8 @@ humi_temp_event_t humi_temp_event = {
     .temp = 0,
     .evet_type = TEMP_AND_HUMI,
     .life_time = 5000,
-    .callback = sensor_callback
+    .last_time = 0,
+    .callback = sensor_callback,
  };
 
 

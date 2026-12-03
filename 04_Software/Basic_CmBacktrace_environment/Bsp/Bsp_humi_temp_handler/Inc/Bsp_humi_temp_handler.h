@@ -91,6 +91,16 @@ typedef enum
     TEMP_AND_HUMI = 3
 }humi_temp_event_type_t;
 
+typedef struct humi_temp_event {
+    float                       humi;
+    float                       temp;
+    uint32_t               life_time;
+    uint32_t               last_time;
+    humi_temp_event_type_t evet_type;
+    void           (*callback)(void*argument);
+}humi_temp_event_t;
+
+
 #ifdef OS_SUPPROT
 typedef struct {
 
@@ -123,6 +133,15 @@ typedef struct {
      *TODO:need ai to write Annotation
      */
     handler_humi_temp_status_t(*pf_os_task_delete)(void * const task_handler);
+
+    /**
+     * @brief 
+     *TODO:need ai to write Annotation
+     * @param 
+     *TODO:need ai to write Annotation
+     */
+    handler_humi_temp_status_t(*pf_os_task_delete_self)(void);
+
 
 
 }bsp_humi_temp_task_handler_t;
@@ -252,18 +271,9 @@ typedef struct {
     //handler_humi_temp_status_t      (*pf_get_humi)(void*self,float*const);
     //handler_humi_temp_status_t      (*pf_get_temp)(void*self,float*const);
     handler_humi_temp_status_t (*pf_get_humi_temp)(void*self,
-                    uint32_t control_driver);
+                    humi_temp_event_t *event);
 
 }bsp_humi_temp_handler_t;
-
-typedef struct humi_temp_event {
-    float                       humi;
-    float                       temp;
-    uint32_t               life_time;
-    uint32_t               last_time;
-    humi_temp_event_type_t evet_type;
-    void           (*callback)(void*argument);
-}humi_temp_event_t;
 
 
 /**

@@ -152,9 +152,9 @@
         <Bp>
           <Number>0</Number>
           <Type>0</Type>
-          <LineNumber>216</LineNumber>
+          <LineNumber>298</LineNumber>
           <EnabledFlag>1</EnabledFlag>
-          <Address>134237574</Address>
+          <Address>134237558</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
@@ -163,7 +163,7 @@
           <BreakIfRCount>1</BreakIfRCount>
           <Filename>..\Bsp\Bsp_humi_temp_handler\Src\Bsp_humi_temp_handler.c</Filename>
           <ExecCommand></ExecCommand>
-          <Expression>\\\../Bsp/Bsp_humi_temp_handler/Src/Bsp_humi_temp_handler.c\216</Expression>
+          <Expression>\\Basic_CmBacktrace_environment\../Bsp/Bsp_humi_temp_handler/Src/Bsp_humi_temp_handler.c\298</Expression>
         </Bp>
       </Breakpoint>
       <WatchWindow1>
@@ -201,6 +201,26 @@
           <count>6</count>
           <WinNumber>1</WinNumber>
           <ItemText>get_current_event</ItemText>
+        </Ww>
+        <Ww>
+          <count>7</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>humi_temp_handler</ItemText>
+        </Ww>
+        <Ww>
+          <count>8</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>driver_unavailable_cnt</ItemText>
+        </Ww>
+        <Ww>
+          <count>9</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>queue_handler</ItemText>
+        </Ww>
+        <Ww>
+          <count>10</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>pxLink</ItemText>
         </Ww>
       </WatchWindow1>
       <Tracepoint>

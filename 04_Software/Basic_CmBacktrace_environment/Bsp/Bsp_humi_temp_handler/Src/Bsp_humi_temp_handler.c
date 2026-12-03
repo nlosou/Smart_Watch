@@ -115,7 +115,6 @@ void humi_tmep_handler_thread(void *argument)
 
      humi_temp_event_t *get_event; 
     
-    humi_temp_driver_info current_driver = {0};
     //0.1 一个handler管理多个传感器driver
     bsp_humi_temp_handler_t  humi_temp_handler = {0}; 
 
@@ -136,7 +135,9 @@ void humi_tmep_handler_thread(void *argument)
     handler_humi_temp_inst(&humi_temp_handler,
                    (humi_temp_handler_need_arg_t*)argument);
 
-    //2.创建队列(需要删除)
+    humi_temp_handler.queue_handler = even_queue;
+
+    //2.创建队列
 
     //3.检测是否有可用传感器
      
@@ -149,6 +150,10 @@ void humi_tmep_handler_thread(void *argument)
 
     // 3.2 此处可以增加其他传感器
 
+    uint32_t current_tick                          = 0;
+    void *available_driver                         = 0;
+    uint8_t driver_unavailable_cnt                 = 0;
+    handler_humi_driver_type available_driver_type = 0;
     while(1)
     {
         //1.阻塞接收数据
@@ -156,73 +161,146 @@ void humi_tmep_handler_thread(void *argument)
                                      even_queue,
                                      &get_event,
                                               0xFFFFFFFF);
-        //2.从设备池里找出可用的传感器,记录下来
-        if(current_driver.is_sensor_available == SENSOR_UNAVAILABLE)
-        {
-            for(uint8_t i = 0 ; i < MAX_HUMI_TEMP_NUM ; i++)
-            {
-                
-                if(SENSOR_AVAILABLE == humi_temp_handler.\
-                humi_temp_driver_arry.humi_and_temp_driver[i]->\
-                                            is_sensor_available)
-                {
 
-                    current_driver = 
-                    *(humi_temp_handler.humi_temp_driver_arry.\
-                                     humi_and_temp_driver[i]);
-                    current_driver.is_sensor_available = SENSOR_AVAILABLE;
-                }
-            }
-        }
-        //2.1.如果当前传感器损坏则,通过另外的队列,通知某个任务寻找其他可用传感器
-        //TODO
+        //2.从设备池里找出可用的传感器
 
-        //2.2.如果没有找到就删除humi_tmep_handler_thread线程
-        //TODO
-
-        //3.1 调用当前可用传感器的获取温湿度函数
         
-        uint32_t current_tick = 0;
-        switch(current_driver.drive_type_num)
+find_available_driver:
+        ;
+        for(uint8_t i = 0 ; i < MAX_HUMI_TEMP_NUM ; i++)
         {
-            case AHT21_DRIVER_TYPE:                
-                ;
+            
+            //2.1有可用的设备就读取温湿度
+            if(SENSOR_AVAILABLE == humi_temp_handler.\
+            humi_temp_driver_arry.humi_and_temp_driver[i]->\
+                                        is_sensor_available)
+            {
 
-                humi_temp_handler.p_get_tick->pf_get_tick(&current_tick);
+                available_driver =humi_temp_handler.humi_temp_driver_arry.\
+                             humi_and_temp_driver[i]->humi_and_temp_driver;
 
-                bsp_aht21_driver_t* p_current_driver = \
-                (bsp_aht21_driver_t*)current_driver.humi_and_temp_driver;
-                    
+                available_driver_type = humi_temp_handler.humi_temp_driver_arry.
+                                        humi_and_temp_driver[i]->drive_type_num;
 
-                if(current_tick - get_event->last_time > get_event->life_time)
+                //2.2 根据不同的设备类型,选择不同的温湿度读取函数
+                switch(available_driver_type)
                 {
-                    p_current_driver->pf_read_hum_and_temp(p_current_driver);
-                    get_event->last_time = current_tick;
+                    case AHT21_DRIVER_TYPE:                
+                        ;
+                        humi_temp_handler.p_get_tick->pf_get_tick(&current_tick);
+
+                        if(current_tick - get_event->last_time > get_event->life_time)
+                        {
+                            if(AHT21_OK == ((bsp_aht21_driver_t*)available_driver)->\
+                               pf_read_hum_and_temp(available_driver))
+                            {
+                                get_event->last_time = current_tick;
 #ifdef DEBUG
-                    DEBUG_OUT("get new temp and humi data");
+                                DEBUG_OUT("get new temp and humi data");
 #endif
-                }
-                else
-                {
+                                get_event->humi =((bsp_aht21_driver_t*)available_driver)
+                                                             ->humi_and_temp_data->humi;
+                                get_event->temp=((bsp_aht21_driver_t*)available_driver)
+                                                     ->humi_and_temp_data->temp;
+
+                            }
+                            else
+                            {
 #ifdef DEBUG
-                    DEBUG_OUT("The data is still fresh.");
+                                DEBUG_OUT("temp and humi sensor is error");
 #endif
+                                //2.3 sensor错误,将当前的driver
+                                //设置为SENSOR_UNAVAILABLE
+                                 humi_temp_handler.\
+                                 humi_temp_driver_arry.\
+                                 humi_and_temp_driver[i]->\
+                                 is_sensor_available = SENSOR_UNAVAILABLE;
+
+                                 driver_unavailable_cnt = 0;
+                                 ((bsp_aht21_driver_t*)available_driver)->\
+                                               pf_deinit(available_driver);
+                                //2.4 寻找其他可用driver
+                                goto find_available_driver;
+ 
+                            }
+
+
+
+                        }
+                        else
+                        {
+#ifdef DEBUG
+                            DEBUG_OUT("The data is still fresh.");
+#endif
+                        }
+                        
+                        break;
+                    case DH21_DRIVER_TYPE:
+                        break;
+                    case SHT3X__DRIVER_TYPE:
+                        break;
+                    case xxxx_DRIVER_TYPE:
+                        break;
+                    //此处可以增加其他传感器
+                    default:
+                        break;
                 }
-                
-                get_event->humi = p_current_driver->humi_and_temp_data->humi;
-                get_event->temp= p_current_driver->humi_and_temp_data->temp;
-                break;
-            case DH21_DRIVER_TYPE:
-                break;
-            case SHT3X__DRIVER_TYPE:
-                break;
-            case xxxx_DRIVER_TYPE:
-                break;
-            //此处可以增加其他传感器
-            default:
-                break;
+                get_event->callback(get_event);
+                break;;
+
+            }
+            driver_unavailable_cnt++;
+
         }
-        get_event->callback(get_event);
+
+        //3.1 如果设备池里所有设备都不可用就,释放task与queue
+        if(MAX_HUMI_TEMP_NUM <= driver_unavailable_cnt)
+        {
+
+#ifdef DEBUG
+            DEBUG_OUT("Delete the task and queue");
+#endif
+ 
+
+            humi_temp_deinit(&humi_temp_handler);
+            //3.2 删除队列
+            if(HANDLER_HUMI_TEMP_OK == humi_temp_handler.\
+              p_os_queue->pf_os_queue_delete(even_queue))
+            {
+
+#ifdef DEBUG
+            DEBUG_OUT("queue delete is successfully");
+#endif
+        
+            }
+            else
+            {
+
+#ifdef DEBUG
+            DEBUG_OUT("queue delete is false");
+#endif
+            }
+
+            //3.2 删除任务
+            if(HANDLER_HUMI_TEMP_OK == humi_temp_handler.\
+                       p_os_task->pf_os_task_delete_self()
+                    )
+            {
+
+#ifdef DEBUG
+            DEBUG_OUT("task delete is successfully");
+#endif
+ 
+            }
+            else
+            {
+#ifdef DEBUG
+            DEBUG_OUT("task delete is false");
+#endif
+            }
+            
+        }
+        
     }
 }
 
@@ -271,12 +349,12 @@ static handler_humi_temp_status_t init_humi_temp_data(void*self)
 
 
 static handler_humi_temp_status_t get_humi_temp(void*self,
-                        uint32_t goal_driver)
+                        humi_temp_event_t *event)
 {
 
     handler_humi_temp_status_t ret;
     //1.检测输入参数
-    if(NULL == self||xxxx_DRIVER_TYPE== goal_driver)
+    if(NULL == self||NULL == event)
     {
 #ifdef DEBUG
         DEBUG_OUT("get_humi_temp  arg is null");
@@ -285,7 +363,6 @@ static handler_humi_temp_status_t get_humi_temp(void*self,
         return ret;
     }
 
-    handler_humi_driver_type need_control_driver = goal_driver;
 
     //2.通知
     bsp_humi_temp_handler_t* bsp_humi_temp_handler = \
@@ -293,7 +370,7 @@ static handler_humi_temp_status_t get_humi_temp(void*self,
  
     if(HANDLER_HUMI_TEMP_OK != bsp_humi_temp_handler->p_os_queue->\
                              pf_os_queue_sent(bsp_humi_temp_handler
-                          ->queue_handler,&need_control_driver,0) )
+                          ->queue_handler,&event,0) )
     {
 
 #ifdef DEBUG
@@ -502,6 +579,6 @@ handler_humi_temp_status_t humi_temp_deinit(void *const self)
 
     humi_temp_handler->is_bsp_humi_temp_handler_init = INIT_HANDLER_HUMI_TEMP_NO;
 
-    return HANDLER_HUMI_TEMP_OK;
+   return HANDLER_HUMI_TEMP_OK;
 }
 //*********************************Implement***********************************//
