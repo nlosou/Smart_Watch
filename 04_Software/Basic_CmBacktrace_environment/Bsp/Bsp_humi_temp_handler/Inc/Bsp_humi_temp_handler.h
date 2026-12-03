@@ -46,9 +46,9 @@
 #define INIT_HANDLER_HUMI_TEMP_YES 1                     /* 已初始化 */
 #define INIT_HANDLER_HUMI_TEMP_NO  0                     /* 未初始化 */
 
-#define SENSOR_AVAILABLE            1/*TODO:need ai to write Annotation*/
+#define SENSOR_AVAILABLE            1                  /* 传感器可用 */
 
-#define SENSOR_UNAVAILABLE          0/*TODO:need ai to write Annotation*/
+#define SENSOR_UNAVAILABLE          0                  /* 传感器不可用 */
 
 
 #define INIT_PATERN 0xA5A5A5A5                     /* 初始化模式标记 */
@@ -76,10 +76,10 @@ typedef enum
 
 typedef enum
 {
-    AHT21_DRIVER_TYPE  = 0,//TODO:need ai to write Annotation
+    AHT21_DRIVER_TYPE  = 0,// AHT21 驱动类型
  
-    DH21_DRIVER_TYPE   = 1,//TODO:need ai to write Annotation
-    SHT3X__DRIVER_TYPE = 2,//TODO:need ai to write Annotation
+    DH21_DRIVER_TYPE   = 1,// DH21 驱动类型
+    SHT3X__DRIVER_TYPE = 2,// SHT3x 驱动类型
     xxxx_DRIVER_TYPE   = 0xFF//此处可以增加其他类型的温湿度传感器
 
 }handler_humi_driver_type;
@@ -105,19 +105,13 @@ typedef struct humi_temp_event {
 typedef struct {
 
     /**
-     * @brief 
-     * TODO:need ai to write Annotation
-     * @param TODO:need ai to write Annotation
-     * @param task_name
-     *TODO:need ai to write Annotation
-     * @param task_stack_size
-     *TODO:need ai to write Annotation
-     * @param parameters
-     *TODO:need ai to write Annotation
-     * @param priority
-     *TODO:need ai to write Annotation
-     * @param task_handler
-     *TODO:need ai to write Annotation
+     * @brief 创建 OS 任务。
+     * @param task_code       任务入口函数。
+     * @param task_name       任务名称。
+     * @param task_stack_size 任务栈大小。
+     * @param parameters      传递给任务入口的参数。
+     * @param priority        任务优先级。
+     * @param task_handler    输出任务句柄。
      */
     handler_humi_temp_status_t (*pf_os_task_create)(void * const task_code,
                                               const char * const task_name,
@@ -127,18 +121,13 @@ typedef struct {
                                           void    ** const   task_handler);
 
     /**
-     * @brief 
-     *TODO:need ai to write Annotation
-     * @param 
-     *TODO:need ai to write Annotation
+     * @brief 删除指定任务。
+     * @param task_handler 待删除的任务句柄。
      */
     handler_humi_temp_status_t(*pf_os_task_delete)(void * const task_handler);
 
     /**
-     * @brief 
-     *TODO:need ai to write Annotation
-     * @param 
-     *TODO:need ai to write Annotation
+     * @brief 删除当前任务自身。
      */
     handler_humi_temp_status_t(*pf_os_task_delete_self)(void);
 
@@ -216,11 +205,11 @@ typedef struct {
 
 
 typedef struct {
-    uint8_t               is_sensor_available;/*TODO:need ai to write Annotation*/
+    uint8_t               is_sensor_available;/* 传感器可用标志 */
 
-    handler_humi_driver_type   drive_type_num;/*TODO:need ai to write Annotation*/
+    handler_humi_driver_type   drive_type_num;/* 驱动类型编号 */
 
-    void                *humi_and_temp_driver;/*TODO:need ai to write Annotation*/
+    void                *humi_and_temp_driver;/* 温湿度驱动对象指针 */
 
 }humi_temp_driver_info;
 
@@ -247,7 +236,7 @@ typedef struct {
 
 typedef struct {
 
-    uint8_t is_bsp_humi_temp_handler_init;/*TODO:need ai to write Annotation*/
+    uint8_t is_bsp_humi_temp_handler_init;/* handler 初始化标志 */
 
     humi_temp_driver_t  humi_temp_driver_arry;
 
@@ -277,39 +266,26 @@ typedef struct {
 
 
 /**
- * @brief 
- *TODO:need ai to write Annotation
- * @param self
- *TODO:need ai to write Annotation
- * @param os_task
- *TODO:need ai to write Annotation
- * @param os_queue
- *TODO:need ai to write Annotation
- * @param os_critical
- *TODO:need ai to write Annotation
- * @param os_delay
- *TODO:need ai to write Annotation
- * @param get_tick
- *TODO:need ai to write Annotation
+ * @brief 初始化温湿度 handler 并绑定外部接口。
  *
- * @return 
- *TODO:need ai to write Annotation
+ * @param self           温湿度 handler 对象。
+ * @param input_need_arg 外部提供的接口集合。
+ *
+ * @return HANDLER_HUMI_TEMP_OK 成功；其他状态码表示参数或资源错误。
  */
 handler_humi_temp_status_t
 handler_humi_temp_inst (void * const                   self,
                         humi_temp_handler_need_arg_t * input_need_arg);
 
 /**
- * @brief 
+ * @brief 将温湿度驱动挂载到 handler 的设备池。
  *
- *TODO:need ai to write Annotation
- * @param self
- *TODO:need ai to write Annotation
- * @param need_mount_driver
- *TODO:need ai to write Annotation
+ * @param self              温湿度 handler 对象。
+ * @param need_mount_driver 待挂载的驱动对象。
+ * @param mount_index       输出挂载下标。
+ * @param driver_type_num   驱动类型编号。
  *
- * @return 
- *TODO:need ai to write Annotation
+ * @return HANDLER_HUMI_TEMP_OK 成功；其他状态码表示参数或资源错误。
  */
 handler_humi_temp_status_t muont_humi_temp_driver_to_hanlder(
                                             void *const self,
@@ -318,22 +294,20 @@ handler_humi_temp_status_t muont_humi_temp_driver_to_hanlder(
                     handler_humi_driver_type driver_type_num);
 
 /**
- * @brief 
- *TODO:need ai to write Annotation
- * @param argument
- *TODO:need ai to write Annotation
+ * @brief 温湿度 handler 任务入口。
+ *
+ * 阻塞等待事件,选择可用传感器读取温湿度并通知上层。
+ *
+ * @param argument 任务参数,指向 humi_temp_handler_need_arg_t。
  */
 void humi_tmep_handler_thread(void *argument);
 
 /**
- * @brief 
+ * @brief 反初始化温湿度 handler。
  *
- *TODO:need ai to write Annotation
- * @param self
+ * @param self 温湿度 handler 对象。
  *
- *TODO:need ai to write Annotation
- * @return 
- *TODO:need ai to write Annotation
+ * @return HANDLER_HUMI_TEMP_OK 成功。
  */
 handler_humi_temp_status_t humi_temp_deinit(void *const self);
 

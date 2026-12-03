@@ -19,8 +19,8 @@
  * -bsp_aht21_driver.h
  *
  * @file bsp_aht21_driver.c
- * @brief 
- *TODO:need ai to write Comments
+ * @brief AHT21 温湿度传感器驱动实现。
+ * 实现设备初始化、状态读取、温湿度读取及反初始化流程。
  * @author Noser
  * @version 1.1
  * @date 2026-11-26
@@ -355,19 +355,14 @@ static aht21_status_t aht21_soft_reset(void *self)
 
 
 /**
- * @brief TODO:need ai to write Comments
+ * @brief 实例化 AHT21 驱动对象。
  *
- * @param self
- *TODO:need ai to write Comments
- * @param ath21_ops
- *TODO:need ai to write Comments
- * @param get_time_base
- *TODO:need ai to write Comments
- * @param #endif
- *TODO:need ai to write Comments
+ * 校验输入参数,绑定外部接口与内部接口,并完成设备初始化。
  *
- * @return 
- *TODO:need ai to write Comments
+ * @param self           驱动对象。
+ * @param aht21_need_arg 外部提供的接口集合。
+ *
+ * @return AHT21_OK 成功；其他状态码表示参数、资源或通信错误。
  */
 aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
                                     aht21_need_arg_t*   const aht21_need_arg

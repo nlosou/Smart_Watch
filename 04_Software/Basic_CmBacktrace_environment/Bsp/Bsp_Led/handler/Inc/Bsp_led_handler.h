@@ -174,19 +174,13 @@ typedef struct {
 typedef struct {
 
     /**
-     * @brief 
-     * TODO:need ai to write Annotation
-     * @param TODO:need ai to write Annotation
-     * @param task_name
-     *TODO:need ai to write Annotation
-     * @param task_stack_size
-     *TODO:need ai to write Annotation
-     * @param parameters
-     *TODO:need ai to write Annotation
-     * @param priority
-     *TODO:need ai to write Annotation
-     * @param task_handler
-     *TODO:need ai to write Annotation
+     * @brief 创建 OS 任务。
+     * @param task_code       任务入口函数。
+     * @param task_name       任务名称。
+     * @param task_stack_size 任务栈大小。
+     * @param parameters      传递给任务入口的参数。
+     * @param priority        任务优先级。
+     * @param task_handler    输出任务句柄。
      */
     HANDLER_LED_status_t (*pf_os_task_create)(void * const       task_code,
                                               const char * const task_name,
@@ -196,18 +190,14 @@ typedef struct {
                                           void    ** const   task_handler);
 
     /**
-     * @brief 
-     *TODO:need ai to write Annotation
-     * @param 
-     *TODO:need ai to write Annotation
+     * @brief 删除指定任务。
+     * @param task_handler 待删除的任务句柄。
      */
     HANDLER_LED_status_t (*pf_os_task_delete)(void * const task_handler);
 
     /**
-     * @brief 
-     *TODO:need ai to write Annotation
-     * @param 
-     *TODO:need ai to write Annotation
+     * @brief 获取当前任务句柄。
+     * @param task_handler 任务句柄。
      */
     HANDLER_LED_status_t (*pf_os_task_get_self)(void * const task_handler);
 
@@ -274,15 +264,13 @@ typedef struct bsp_led_handler_runtime
 
 
 /**
- * @brief 
+ * @brief LED 处理任务入口。
  *
- *TODO:need ai to write Annotation
- * @param 
- *TODO:need ai to write Annotation
- * @param runtime_self
- *TODO:need ai to write Annotation
+ * 阻塞等待控制事件,并按事件指定的 LED 执行闪烁控制。
+ *
+ * @param self LED handler 对象。
  */
-__attribute__((used)) 
+__attribute__((used))
 void handler_led_task_code(void *self); 
 
 /**
@@ -310,10 +298,5 @@ HANDLER_LED_status_t led_handler_inst(
         handler_led_get_time_base_t*const  get_time_base);
 
 
-				
-
-
 //*********************************Declaring***********************************//
-
-
 #endif /* end of include guard: __BSP_LED_HANDLER_H__ */

@@ -21,8 +21,8 @@
  * -stddef.h
  * -SEGGER_RTT.h(option)
  *
- * @brief 
- *TODO:need ai to write Comments
+ * @brief AHT21 温湿度传感器驱动接口定义。
+ * 定义驱动对象、外部依赖接口、状态码以及对外操作接口。
  * @author Noser
  * @version 1.0
  * @date 2026-11-25
@@ -113,7 +113,7 @@ typedef struct {
 
 typedef struct {
 
-    /*TODO:need ai to write Comments*/
+    /* 获取系统毫秒时基的接口 */
     aht21_status_t(*pf_get_time_base)(uint32_t* const);
 
 }aht21_get_time_base_t;
@@ -122,7 +122,7 @@ typedef struct {
 #ifdef OS_SUPPROT
 typedef struct {
 
-    /*TODO:need ai to write Comments*/
+    /* OS 毫秒级延时接口 */
     aht21_status_t(*pf_os_delay)(uint32_t const);
 
 }aht21_os_delay_ms_t;
@@ -141,14 +141,14 @@ typedef struct bsp_aht21_driver {
     //1.需要由driver外部提供的接口
     /*MCU core*/
 
-    aht21_get_time_base_t   *p_get_time_base;/*TODO:need ai to write Comments*/
+    aht21_get_time_base_t   *p_get_time_base;/* 系统时基接口集合 */
 
-    aht21_iic_driver_interface_t* p_iic_port;/*TODO:need ai to write Comments*/
+    aht21_iic_driver_interface_t* p_iic_port;/* IIC 操作接口集合 */
 
     /*os api*/
 #ifdef OS_SUPPROT
 
-    aht21_os_delay_ms_t     *pf_os_delay_ms; /*TODO:need ai to write Comments*/
+    aht21_os_delay_ms_t     *pf_os_delay_ms; /* OS 延时接口集合 */
 
 #endif
 
@@ -171,32 +171,27 @@ typedef struct {
 //1.需要由driver外部提供的接口
     /*MCU core*/
 
-    aht21_get_time_base_t   *p_get_time_base;/*TODO:need ai to write Comments*/
+    aht21_get_time_base_t   *p_get_time_base;/* 系统时基接口集合 */
 
-    aht21_iic_driver_interface_t* p_iic_port;/*TODO:need ai to write Comments*/
+    aht21_iic_driver_interface_t* p_iic_port;/* IIC 操作接口集合 */
 
     /*os api*/
 #ifdef OS_SUPPROT
 
-    aht21_os_delay_ms_t     *pf_os_delay_ms; /*TODO:need ai to write Comments*/
+    aht21_os_delay_ms_t     *pf_os_delay_ms; /* OS 延时接口集合 */
 
 #endif
 
 }aht21_need_arg_t;
 /**
- * @brief TODO:need ai to write Comments
+ * @brief 实例化 AHT21 驱动对象。
  *
- * @param self
- *TODO:need ai to write Comments
- * @param ath21_ops
- *TODO:need ai to write Comments
- * @param get_time_base
- *TODO:need ai to write Comments
- * @param #endif
- *TODO:need ai to write Comments
+ * 校验输入参数,绑定外部接口与内部接口,并完成设备初始化。
  *
- * @return 
- *TODO:need ai to write Comments
+ * @param self           驱动对象。
+ * @param aht21_need_arg 外部提供的接口集合。
+ *
+ * @return AHT21_OK 成功；其他状态码表示参数、资源或通信错误。
  */
 aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
                                    aht21_need_arg_t     *const aht21_need_arg);

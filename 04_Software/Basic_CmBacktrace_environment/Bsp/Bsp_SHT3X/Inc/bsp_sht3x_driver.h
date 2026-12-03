@@ -16,11 +16,13 @@
  * ))
  *
  * @par dependencies
+ * -stdint.h
+ * -stddef.h
+ * -SEGGER_RTT.h
  *
- *TODO:need ai to write Comments
  * @file bsp_sht3x_driver.h
- * @brief 
- *TODO:need ai to write Comments
+ * @brief SHT3x 温湿度传感器驱动接口定义。
+ * 定义驱动对象、外部依赖接口、状态码以及对外操作接口。
  * @author Noser
  * @version 1.0
  * @date 2026-12-03
@@ -110,7 +112,7 @@ typedef struct {
 
 typedef struct {
 
-    /*TODO:need ai to write Comments*/
+    /* 获取系统毫秒时基的接口 */
     sht3x_status_t(*pf_get_time_base)(uint32_t* const);
 
 }sht3x_get_time_base_t;
@@ -119,7 +121,7 @@ typedef struct {
 #ifdef OS_SUPPROT
 typedef struct {
 
-    /*TODO:need ai to write Comments*/
+    /* OS 毫秒级延时接口 */
     sht3x_status_t(*pf_os_delay)(uint32_t const);
 
 }sht3x_os_delay_ms_t;
@@ -138,14 +140,14 @@ typedef struct bsp_sht3x_driver {
     //1.需要由driver外部提供的接口
     /*MCU core*/
 
-    sht3x_get_time_base_t   *p_get_time_base;/*TODO:need ai to write Comments*/
+    sht3x_get_time_base_t   *p_get_time_base;/* 系统时基接口集合 */
 
-    sht3x_iic_driver_interface_t* p_iic_port;/*TODO:need ai to write Comments*/
+    sht3x_iic_driver_interface_t* p_iic_port;/* IIC 操作接口集合 */
 
     /*os api*/
 #ifdef OS_SUPPROT
 
-    sht3x_os_delay_ms_t     *pf_os_delay_ms; /*TODO:need ai to write Comments*/
+    sht3x_os_delay_ms_t     *pf_os_delay_ms; /* OS 延时接口集合 */
 
 #endif
 
@@ -168,32 +170,27 @@ typedef struct {
 //1.需要由driver外部提供的接口
     /*MCU core*/
 
-    sht3x_get_time_base_t   *p_get_time_base;/*TODO:need ai to write Comments*/
+    sht3x_get_time_base_t   *p_get_time_base;/* 系统时基接口集合 */
 
-    sht3x_iic_driver_interface_t* p_iic_port;/*TODO:need ai to write Comments*/
+    sht3x_iic_driver_interface_t* p_iic_port;/* IIC 操作接口集合 */
 
     /*os api*/
 #ifdef OS_SUPPROT
 
-    sht3x_os_delay_ms_t     *pf_os_delay_ms; /*TODO:need ai to write Comments*/
+    sht3x_os_delay_ms_t     *pf_os_delay_ms; /* OS 延时接口集合 */
 
 #endif
 
 }sht3x_need_arg_t;
 /**
- * @brief TODO:need ai to write Comments
+ * @brief 实例化 SHT3x 驱动对象。
  *
- * @param self
- *TODO:need ai to write Comments
- * @param ath21_ops
- *TODO:need ai to write Comments
- * @param get_time_base
- *TODO:need ai to write Comments
- * @param #endif
- *TODO:need ai to write Comments
+ * 校验输入参数,绑定外部接口与内部接口,并完成设备初始化。
  *
- * @return 
- *TODO:need ai to write Comments
+ * @param self           驱动对象。
+ * @param sht3x_need_arg 外部提供的接口集合。
+ *
+ * @return SHT3X_OK 成功；其他状态码表示参数、资源或通信错误。
  */
 sht3x_status_t bsp_sht3x_driver_inst(bsp_sht3x_driver_t   *const          self,
                                    sht3x_need_arg_t     *const sht3x_need_arg);

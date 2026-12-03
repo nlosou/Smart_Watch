@@ -145,34 +145,19 @@ __attribute__((used))static HANDLER_LED_status_t led_handler_mount(bsp_led_drive
 
 
     /**
-     * @brief 
+     * @brief 配置指定 LED 的闪烁参数并通知任务执行。
      *
-     *TODO:need ai to write Annotation
-
-     * @param led_handler
-     * TODO:need ai to write Annotation
-
-     * @param runtime_handler
-     *TODO:need ai to write Annotation
-
-     * @param blink_cycle_ms
-     *TODO:need ai to write Annotation
-
-     * @param blink_times
-     *TODO:need ai to write Annotation
-
-     * @param led_proporton_on_off_t
-     *TODO:need ai to write Annotation
-
-     * @param need_control_led_idx
-     *TODO:need ai to write Annotation
+     * @param led_handler             LED handler 对象。
+     * @param runtime_handler         运行时状态对象。
+     * @param blink_cycle_ms          闪烁周期(ms)。
+     * @param blink_times             闪烁次数。
+     * @param led_proporton_on_off_t  亮灭占空比。
+     * @param need_control_led_idx    需要控制的 LED 下标。
      *
-     * @return 
-     *TODO:need ai to write Annotation
-
+     * @return HANDLER_LED_OK 成功；其他状态码表示参数或资源错误。
      */
 
-__attribute__((used)) 
+__attribute__((used))
 static HANDLER_LED_status_t led_handler_control(bsp_led_handler_t* led_handler,
                                    bsp_led_handler_runtime_t  *runtime_handler,
                                                        uint32_t blink_cycle_ms,
@@ -305,12 +290,11 @@ static HANDLER_LED_status_t led_handler_control(bsp_led_handler_t* led_handler,
 }
 
 /**
- * @brief 
- *TODO:need ai to write Annotation
- * @param 
- *TODO:need ai to write Annotation
- * @param runtime_handler
- *TODO:need ai to write Annotation
+ * @brief LED 处理任务入口。
+ *
+ * 阻塞等待控制事件,并按事件指定的 LED 执行闪烁控制。
+ *
+ * @param self LED handler 对象。
  */
 __attribute__((used))
 void handler_led_task_code(void *self)

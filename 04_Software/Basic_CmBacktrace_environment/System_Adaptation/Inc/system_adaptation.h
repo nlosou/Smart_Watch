@@ -96,29 +96,25 @@ typedef enum
 system_adapt_status_t system_adapt_init(void);
 
 /**
- * @brief 
- *TODO:need ai to Annotation
+ * @brief 创建 LED handler 的运行时资源并启动温湿度任务。
  */
 void System_Adaptation_runtime_init(void);
 
 
 /**
- * @brief 
- *TODO:need ai to Annotation
+ * @brief 仅创建温湿度事件队列并启动温湿度任务。
  */
 void System_Adaptation_runtime_init2(void);
 
 
 #if 1
 /**
- * @brief 
- *TODO:need ai to Annotation
+ * @brief 使用 Flash 中的 LED 配置执行一次 LED 控制操作。
  */
 void Test1(void);
 
 /**
- * @brief 
- *TODO:need ai to Annotation
+ * @brief 向温湿度事件队列发送一次事件指针。
  */
 void Test2(void);
 
