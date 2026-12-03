@@ -78,7 +78,7 @@ void delay_ms(uint32_t ms)
     }
 }
 
-iic_bus_t AHT_bus = {
+iic_bus_t iic_bus = {
     .IIC_SCL_PIN  = SCL_Pin,
     .IIC_SCL_PORT = SCL_GPIO_Port,
     .IIC_SDA_PIN  = SDA_Pin,
@@ -349,11 +349,151 @@ HANDLER_LED_status_t os_task_delete(void * const task_handler)
     return ret;
 }
 
+sht3x_status_t sht3x_iic_init         (void)
+{
+    IICInit(&iic_bus);
+    return SHT3X_OK;
+}
+
+sht3x_status_t sht3x_iic_deinit        (void)
+{
+    //TODO:需要额外为底添加iic_deinit函数
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_iic_start         (void)
+{
+    IICStart(&iic_bus);
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_iic_stop          (void)
+{
+    IICStop(&iic_bus);
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_iic_wait_ack      (void)
+{
+    if(SUCCESS !=IICWaitAck(&iic_bus))
+    {
+#ifdef DEBUG
+        DEBUG_OUT("Timed out while waiting for ACK.");
+#endif
+    }
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_iic_sent_ack      (void)
+{
+    IICSendAck(&iic_bus);
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_iic_sent_no_ack   (void)
+{
+    
+    IICSendNotAck(&iic_bus);
+    return SHT3X_OK;
+}
+
+
+sht3x_status_t sht3x_iic_read_byte(uint8_t addr,
+                             uint8_t *pdata,
+                             uint8_t size)
+{
+    uint8_t i;
+
+    if ((NULL == pdata) || (0 == size))
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("iic_read_byte pdata arg is null");
+#endif
+        return SHT3X_ERRORPARAMETER;
+    }
+
+    IICStart(&iic_bus);
+
+    /* 发送设备读地址，例如 SHT3X 的 0x71 */
+    IICSendByte(&iic_bus, addr);
+    IICWaitAck(&iic_bus);
+
+    for (i = 0; i < size; i++)
+    {
+        pdata[i] = IICReceiveByte(&iic_bus);
+
+        /* 非最后一个字节，主机发送 ACK */
+        if (i < (size - 1))
+        {
+            IICSendAck(&iic_bus);
+        }
+        else
+        {
+            /* 最后一个字节，主机发送 NACK */
+            IICSendNotAck(&iic_bus);
+        }
+    }
+
+    IICStop(&iic_bus);
+
+    return SHT3X_OK;
+}
+
+sht3x_status_t sht3x_iic_sent_byte(uint8_t     addr,
+                               uint8_t      cmd,
+                                uint8_t  length,
+                                uint8_t  *pdata)
+{
+
+    uint8_t i;
+
+    if ((NULL == pdata) || (0 == length))
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("iic_snet_byte function pdata arg is null");
+#endif
+        return SHT3X_ERRORPARAMETER;
+    }
+        if(0!=IIC_Write_Multi_Byte(&iic_bus,
+                                   addr,
+                                   cmd,
+                                   length,
+                                   pdata))
+        {
+
+#ifdef DEBUG
+        DEBUG_OUT("NO ack");
+#endif
+        return SHT3X_ERRORRESOURCE;
+ 
+    }
+    return SHT3X_OK;
+}
+
+sht3x_status_t sht3x_critical_enter    (void)
+{
+    //TODO 关闭全局中断
+    return SHT3X_OK;
+}
+sht3x_status_t sht3x_critical_exti     (void)
+{
+    //TODO 开启全局中断
+    return SHT3X_OK;
+}
+
+sht3x_status_t sht3x_get_time_base(uint32_t* const time)
+{
+   *time = HAL_GetTick();
+    return SHT3X_OK;
+}
+
+sht3x_status_t sht3x_os_delay(uint32_t const ms)
+{
+    vTaskDelay(ms);
+    return SHT3X_OK;
+}
 //*********************AHT21 IIC and OS Adapter Functions*********************//
 // AHT21 驱动依赖的底层 I2C 与 OS 适配函数。
 aht21_status_t (iic_init)          (void)
 {
-    IICInit(&AHT_bus);
+    IICInit(&iic_bus);
     return AHT21_OK;
 }
 
@@ -364,17 +504,17 @@ aht21_status_t (iic_deinit)        (void)
 }
 aht21_status_t (iic_start)         (void)
 {
-    IICStart(&AHT_bus);
+    IICStart(&iic_bus);
     return AHT21_OK;
 }
 aht21_status_t (iic_stop)          (void)
 {
-    IICStop(&AHT_bus);
+    IICStop(&iic_bus);
     return AHT21_OK;
 }
 aht21_status_t (iic_wait_ack)      (void)
 {
-    if(SUCCESS !=IICWaitAck(&AHT_bus))
+    if(SUCCESS !=IICWaitAck(&iic_bus))
     {
 #ifdef DEBUG
         DEBUG_OUT("Timed out while waiting for ACK.");
@@ -384,13 +524,13 @@ aht21_status_t (iic_wait_ack)      (void)
 }
 aht21_status_t (iic_sent_ack)      (void)
 {
-    IICSendAck(&AHT_bus);
+    IICSendAck(&iic_bus);
     return AHT21_OK;
 }
 aht21_status_t (iic_sent_no_ack)   (void)
 {
     
-    IICSendNotAck(&AHT_bus);
+    IICSendNotAck(&iic_bus);
     return AHT21_OK;
 }
 
@@ -410,29 +550,29 @@ aht21_status_t iic_read_byte(uint8_t addr,
         return AHT21_ERRORPARAMETER;
     }
 
-    IICStart(&AHT_bus);
+    IICStart(&iic_bus);
 
     /* 发送设备读地址，例如 AHT21 的 0x71 */
-    IICSendByte(&AHT_bus, addr);
-    IICWaitAck(&AHT_bus);
+    IICSendByte(&iic_bus, addr);
+    IICWaitAck(&iic_bus);
 
     for (i = 0; i < size; i++)
     {
-        pdata[i] = IICReceiveByte(&AHT_bus);
+        pdata[i] = IICReceiveByte(&iic_bus);
 
         /* 非最后一个字节，主机发送 ACK */
         if (i < (size - 1))
         {
-            IICSendAck(&AHT_bus);
+            IICSendAck(&iic_bus);
         }
         else
         {
             /* 最后一个字节，主机发送 NACK */
-            IICSendNotAck(&AHT_bus);
+            IICSendNotAck(&iic_bus);
         }
     }
 
-    IICStop(&AHT_bus);
+    IICStop(&iic_bus);
 
     return AHT21_OK;
 }
@@ -453,7 +593,7 @@ aht21_status_t (iic_sent_byte)(uint8_t     addr,
 #endif
         return AHT21_ERRORPARAMETER;
     }
-        if(0!=IIC_Write_Multi_Byte(&AHT_bus,
+        if(0!=IIC_Write_Multi_Byte(&iic_bus,
                                    addr,
                                    cmd,
                                    length,
@@ -723,6 +863,8 @@ handler_humi_temp_status_t stm32_get_time_base2(uint32_t* const ticks)
    
 }
 
+
+
 //********************Function Pointer Interface Bindings*********************//
 //************************LED Driver Interface Binding************************//
 /**
@@ -837,6 +979,55 @@ aht21_need_arg_t aht21_need_arg = {
     .pf_os_delay_ms = &aht21_os_delay_ms,
 #endif
     .p_iic_port = &stm32_iic_interface
+};
+
+//**************************sht3x Interface Binding***************************//
+/**
+ * @brief sht3x 使用的 STM32 HAL 系统时基接口。
+ */
+sht3x_get_time_base_t  s_sht3x_get_time_base = {
+    .pf_get_time_base = sht3x_get_time_base
+};
+
+#ifdef OS_SUPPROT
+/**
+ * @brief sht3x 使用的 FreeRTOS 延时接口。
+ */
+sht3x_os_delay_ms_t s_sht3x_os_delay_ms = {
+    .pf_os_delay =sht3x_os_delay
+};
+#endif
+
+/**
+ * @brief 将 sht3x I2C 操作绑定到 STM32 软件 I2C 适配函数。
+ */
+sht3x_iic_driver_interface_t s_sht3x_iic_interface = {
+    .pf_iic_init          = sht3x_iic_init,
+    .pf_iic_deinit        = sht3x_iic_deinit,
+
+    .pf_iic_start         = sht3x_iic_start,
+    .pf_iic_stop          = sht3x_iic_stop,
+    .pf_iic_wait_ack      = sht3x_iic_wait_ack,
+
+    .pf_iic_sent_ack      = sht3x_iic_sent_ack,
+    .pf_iic_sent_no_ack   = sht3x_iic_sent_no_ack,
+
+    .pf_iic_read_byte     = sht3x_iic_read_byte,
+    .pf_iic_write_byte    = sht3x_iic_sent_byte,
+
+    .pf_critical_enter    = sht3x_critical_enter,
+    .pf_critical_exti     = sht3x_critical_exti,
+};
+
+/**
+ * @brief sht3x 驱动实例化所需的系统接口集合。
+ */
+sht3x_need_arg_t sht3x_need_arg = {
+    .p_get_time_base = &s_sht3x_get_time_base,
+#ifdef OS_SUPPROT
+    .pf_os_delay_ms = &s_sht3x_os_delay_ms,
+#endif
+    .p_iic_port = &s_sht3x_iic_interface
 };
 
 //*********************HumiTemp Handler Interface Binding*********************//
