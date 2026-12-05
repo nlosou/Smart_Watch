@@ -364,9 +364,8 @@ static aht21_status_t aht21_soft_reset(void *self)
  *
  * @return AHT21_OK 成功；其他状态码表示参数、资源或通信错误。
  */
-aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const          self,
-                                    aht21_need_arg_t*   const aht21_need_arg
-)
+aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const        self,
+                                    aht21_need_arg_t*   const aht21_need_arg)
 {
     aht21_status_t ret = AHT21_OK;
     //1.检测输入参数是否合法

@@ -189,8 +189,8 @@ void humi_tmep_handler_thread(void *argument)
     {
         //1.阻塞接收数据
         humi_temp_handler.p_os_queue->pf_os_queue_recevie(
-                                     even_queue,
-                                     &get_event,
+                                               even_queue,
+                                               &get_event,
                                               0xFFFFFFFF);
 
         //2.从设备池里找出可用的传感器
