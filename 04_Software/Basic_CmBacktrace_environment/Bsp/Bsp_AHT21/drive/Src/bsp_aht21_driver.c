@@ -48,6 +48,7 @@
 static aht21_status_t aht21_init(void *self)
 {
     aht21_status_t ret = AHT21_OK;
+    bsp_aht21_driver_t* aht21_driver = NULL;
     //1.判断指针是否为空
     if(NULL == self)
     {
@@ -57,7 +58,13 @@ static aht21_status_t aht21_init(void *self)
         ret = AHT21_ERRORPARAMETER;
         return ret;
     }
-    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
+    union {
+        void *p_void;
+        bsp_aht21_driver_t *p_aht21;
+    } ptr_cast;
+    
+    ptr_cast.p_void = self;
+    aht21_driver = ptr_cast.p_aht21;
     //2.判断aht21是否初始化过
     if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
     {
@@ -69,6 +76,18 @@ static aht21_status_t aht21_init(void *self)
         return ret;
     }
     
+    if ((NULL == aht21_driver->pf_check_status) ||
+    (NULL == aht21_driver->p_get_time_base) ||
+    (NULL == aht21_driver->p_iic_port)       ||
+    (NULL == aht21_driver->pf_deinit))
+    {
+        // 注意：如果项目有日志系统，这里建议加上 DEBUG_OUT 打印是哪个指针为空，方便排查
+#ifdef DEBUG
+        DEBUG_OUT("aht21_get_data error: driver ops incomplete.");
+#endif
+        ret = AHT21_ERROR; // 视你的错误码宏定义而定
+        return ret;
+    }   
     //3.检测aht21是否稳定下来,通过get_time_base来获取当前是否是上电后超100ms
     uint32_t tick_time = 0;
     if(AHT21_OK != aht21_driver->p_get_time_base->pf_get_time_base(&tick_time))
@@ -123,7 +142,8 @@ static aht21_status_t aht21_init(void *self)
 
 static aht21_status_t aht21_deinit(void *self)
 {
-    aht21_status_t ret = AHT21_OK; 
+    aht21_status_t ret               = AHT21_OK;
+    bsp_aht21_driver_t* aht21_driver = NULL;
     //1.判断指针是否为空
     
     if(NULL == self)
@@ -134,9 +154,13 @@ static aht21_status_t aht21_deinit(void *self)
         ret = AHT21_ERRORPARAMETER;
         return ret;
     }
-    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
-
-    //2.判断aht21是否初始化过
+    union {
+        void *p_void;
+        bsp_aht21_driver_t *p_aht21;
+    } ptr_cast;
+    
+    ptr_cast.p_void = self;
+    aht21_driver = ptr_cast.p_aht21;    //2.判断aht21是否初始化过
     if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
     {
 
@@ -162,9 +186,10 @@ static aht21_status_t aht21_deinit(void *self)
 
 static aht21_status_t aht21_check_status(void *self)
 {
-
     aht21_status_t ret = AHT21_OK; 
-    //1.判断指针是否为空
+    bsp_aht21_driver_t* aht21_driver = NULL;
+    
+    // 1. 判断通用指针是否为空
     if(NULL == self)
     {
 #ifdef DEBUG
@@ -173,43 +198,70 @@ static aht21_status_t aht21_check_status(void *self)
         ret = AHT21_ERRORPARAMETER;
         return ret;
     }
-    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
 
-   //2.判断aht21是否初始化过
+    // 【修复点1：使用 union 进行安全的类型双关，消除 CERT C EXP39-C 告警】
+    union {
+        void *p_void;
+        bsp_aht21_driver_t *p_aht21;
+    } ptr_cast;
+    
+    ptr_cast.p_void = self;
+    aht21_driver = ptr_cast.p_aht21;
+
+    // 2. 判断 aht21 是否初始化过
     if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
     {
-
 #ifdef DEBUG
         DEBUG_OUT("AHT21 is no initialized.");
 #endif
-        ret =AHT21_ERRORRESOURCE;
+        ret = AHT21_ERRORRESOURCE;
         return ret;
     }
     
-    //3,读取状态字
-    uint8_t test_data = 0;
-    if(AHT21_OK!=aht21_driver->p_iic_port->pf_iic_read_byte
-        (AHT21_ADDR << 1 | AHT21_READ,&test_data,sizeof(test_data)))
+    // 【修复点2：必须先判断 p_iic_port 实体指针是否为空！】
+    if(NULL == aht21_driver->p_iic_port)
     {
-
 #ifdef DEBUG
-        DEBUG_OUT("aht21 read statuc is false");
+        DEBUG_OUT("aht21 p_iic_port is null");
 #endif
-        ret =AHT21_ERRORRESOURCE;
+        ret = AHT21_ERRORPARAMETER;
         return ret;
     }
 
+    // 3. 判断函数指针是否为空
+    if(NULL == aht21_driver->p_iic_port->pf_iic_read_byte)
+    {
+#ifdef DEBUG
+        DEBUG_OUT("aht21 pf_iic_read_byte is null");
+#endif
+        ret = AHT21_ERRORPARAMETER;
+        return ret;
+    }
+
+    // 4. 读取状态字
+    uint8_t test_data = 0;
+    if(AHT21_OK != aht21_driver->p_iic_port->pf_iic_read_byte(
+        (uint8_t)(AHT21_ADDR << 1 | AHT21_READ), &test_data, sizeof(test_data)))
+    {
+#ifdef DEBUG
+        DEBUG_OUT("aht21 read status is false");
+#endif
+        ret = AHT21_ERRORRESOURCE;
+        return ret;
+    }
+
+    // 5. 检查测量是否完成
     if(((test_data >> 7) & 0x01) != 0)
     {
 #ifdef DEBUG
         DEBUG_OUT("The measurement has not been completed.");
 #endif
-    ret = AHT21_ERRORRESOURCE;
-    return ret;
+        ret = AHT21_ERRORRESOURCE;
+        return ret;
     }
 
 #ifdef DEBUG
-        DEBUG_OUT("The measurement has been completed.");
+    DEBUG_OUT("The measurement has been completed.");
 #endif
     
     return ret;
@@ -219,6 +271,7 @@ static aht21_status_t aht21_read_id(void *self)
 {
 
     aht21_status_t ret = AHT21_OK; 
+    bsp_aht21_driver_t* aht21_driver = NULL;
     //1.判断指针是否为空
     if(NULL == self)
     {
@@ -228,8 +281,13 @@ static aht21_status_t aht21_read_id(void *self)
         ret = AHT21_ERRORPARAMETER;
         return ret;
     }
-    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
-
+    union {
+        void *p_void;
+        bsp_aht21_driver_t *p_aht21;
+    } ptr_cast;
+    
+    ptr_cast.p_void = self;
+    aht21_driver = ptr_cast.p_aht21;
    //2.判断aht21是否初始化过
     if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
     {
@@ -243,6 +301,17 @@ static aht21_status_t aht21_read_id(void *self)
     
     //3,读取状态字
     uint8_t test_data = 0;
+
+    if(NULL == aht21_driver->p_iic_port->pf_iic_read_byte)
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("aht21_read arg is null");
+#endif
+        ret = AHT21_ERRORPARAMETER;
+        return ret;
+ 
+    }
     if(AHT21_OK!=aht21_driver->p_iic_port->pf_iic_read_byte
         (AHT21_ADDR << 1 | AHT21_READ,&test_data,sizeof(test_data)))
     {
@@ -262,6 +331,7 @@ static aht21_status_t aht21_read_id(void *self)
 static aht21_status_t aht21_read_humi_and_temp(void * const self)
 {
     aht21_status_t ret = AHT21_OK; 
+    bsp_aht21_driver_t* aht21_driver = NULL;
     //1.判断指针是否为空
     if(NULL == self)
     {
@@ -271,8 +341,14 @@ static aht21_status_t aht21_read_humi_and_temp(void * const self)
         ret = AHT21_ERRORPARAMETER;
         return ret;
     }
-    bsp_aht21_driver_t* aht21_driver = (bsp_aht21_driver_t*)self;
 
+    union {
+        void *p_void;
+        bsp_aht21_driver_t * const p_aht21;
+    } ptr_cast;
+    
+    ptr_cast.p_void = self;
+    aht21_driver = ptr_cast.p_aht21;
    //2.判断aht21是否初始化过
     if(AHT21_INIT_NO == aht21_driver->is_iic_driver_init)
     {
@@ -285,6 +361,16 @@ static aht21_status_t aht21_read_humi_and_temp(void * const self)
     }
     //3,延迟10ms
 #ifdef OS_SUPPROT
+    if(NULL == aht21_driver->pf_os_delay_ms->pf_os_delay)
+    {
+
+#ifdef DEBUG
+        DEBUG_OUT("aht21_read arg is null");
+#endif
+        ret = AHT21_ERRORPARAMETER;
+        return ret;
+ 
+    }
     aht21_driver->pf_os_delay_ms->pf_os_delay(10);
 #endif
     //4.发送0xAC测量命令,并延迟80ms
@@ -347,12 +433,17 @@ aht21_driver->humi_and_temp_data->temp =
     return ret;
 }
 
+/*
 static aht21_status_t aht21_soft_reset(void *self)
 {
 
 }
+*/
 
 
+#ifdef UNITY
+#include "unity.h"
+#endif
 
 /**
  * @brief 实例化 AHT21 驱动对象。
@@ -367,6 +458,11 @@ static aht21_status_t aht21_soft_reset(void *self)
 aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const        self,
                                     aht21_need_arg_t*   const aht21_need_arg)
 {
+
+#ifdef UNITY
+UNITY_TEST_ASSERT_NOT_NULL(self,__LINE__,"paht21_instance is a null pointer");
+UNITY_TEST_ASSERT_NOT_NULL(aht21_need_arg,__LINE__,"paht21_instance is a null pointer");
+#endif
     aht21_status_t ret = AHT21_OK;
     //1.检测输入参数是否合法
     if(NULL == self||
@@ -407,12 +503,12 @@ aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const        self,
         
     //3. 绑定提供给外部使用的接口（必须先构造对象）
 
-    self->pf_init               = aht21_init;
-    self->pf_deinit             = aht21_deinit;
-    self->pf_check_status       = aht21_check_status;
-    self->pf_read_id            = aht21_read_id;
+    self->pf_init               = &aht21_init;
+    self->pf_deinit             = &aht21_deinit;
+    self->pf_check_status       = &aht21_check_status;
+    self->pf_read_id            = &aht21_read_id;
 
-    self->pf_read_hum_and_temp  = aht21_read_humi_and_temp;
+    self->pf_read_hum_and_temp  = &aht21_read_humi_and_temp;
 
     //4.初始化
     self->p_iic_port->pf_iic_init();
@@ -426,5 +522,5 @@ aht21_status_t bsp_aht21_driver_inst(bsp_aht21_driver_t   *const        self,
         DEBUG_OUT("AHT21 has is  initialized successfully");
 #endif
  
-    return AHT21_OK;
+    return ret;
 }

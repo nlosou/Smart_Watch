@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F411xE</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/Cmbacktrace;../Middlewares/Third_Party/Cmbacktrace/fault_handler/keil;../Middlewares/Third_Party/Segger_RTT/inc;../Bsp/Bsp_Led/handler/Inc;../Bsp/Bsp_Led/drive/Inc;../System_Adaptation/Inc;../Bsp/Bsp_AHT21/drive/Inc;..\Bsp\Bsp_humi_temp_handler\Inc;..\Bsp\Bsp_SHT3X\Inc</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/Cmbacktrace;../Middlewares/Third_Party/Cmbacktrace/fault_handler/keil;../Middlewares/Third_Party/Segger_RTT/inc;../Bsp/Bsp_Led/handler/Inc;../Bsp/Bsp_Led/drive/Inc;../System_Adaptation/Inc;../Bsp/Bsp_AHT21/drive/Inc;..\Bsp\Bsp_humi_temp_handler\Inc;..\Bsp\Bsp_SHT3X\Inc;..\Middlewares\Third_Party\Unity</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -614,6 +614,21 @@
               <FileName>SEGGER_RTT_printf.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Middlewares\Third_Party\Segger_RTT\src\SEGGER_RTT_printf.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Middlewares/Unity</GroupName>
+          <Files>
+            <File>
+              <FileName>unit_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Middlewares\Third_Party\Unity\unit_test.c</FilePath>
+            </File>
+            <File>
+              <FileName>unity.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Middlewares\Third_Party\Unity\unity.c</FilePath>
             </File>
           </Files>
         </Group>

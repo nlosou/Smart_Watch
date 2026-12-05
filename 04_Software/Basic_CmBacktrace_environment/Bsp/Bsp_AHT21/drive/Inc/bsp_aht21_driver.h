@@ -28,8 +28,8 @@
  * @date 2026-11-25
  */
 
-#ifndef __BSP_AHT21_DRIVER_H__
-#define __BSP_AHT21_DRIVER_H__
+#ifndef BSP_AHT21_DRIVER_H_
+#define BSP_AHT21_DRIVER_H_
 
 //********************************Includes***********************************//
 #include <stdint.h>
@@ -46,6 +46,7 @@
 
 #define DEBUG                                                /* 启用调试日志 */
 
+#define UNITY
 
 #define AHT21_INIT_YES 1                                         /* 已初始化 */
 #define AHT21_INIT_NO  0                                         /* 未初始化 */

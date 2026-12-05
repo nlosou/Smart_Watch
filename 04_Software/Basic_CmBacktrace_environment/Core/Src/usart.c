@@ -19,6 +19,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "usart.h"
+#include "SEGGER_RTT.h"
 
 /* USER CODE BEGIN 0 */
 #include <stdio.h>
@@ -123,7 +124,8 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
  **************************************************************************/
 PUTCAR_PROTOTYPE
 {
-    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 0xFFFF);
+    //HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 0xFFFF);
+    SEGGER_RTT_PutChar(0,ch);
     return ch;
 }
 /* USER CODE END 1 */
